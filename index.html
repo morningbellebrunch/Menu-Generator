@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#eef1e6">
 <meta name="color-scheme" content="light dark">
-<title>Morning Belle Menu Lab</title>
+<title>Menu Item Generator</title>
 <!-- Built on MB starter kit v4. Glass engine (MBGlass), MBJelly, theme, dock and Hub pill copied from the kit. -->
 <script>
 (function () {
@@ -196,6 +196,22 @@
   .ai-cards .ticket .t-name { font-size:clamp(24px,4.4vw,30px); }
   .ai-status { font-size:13.5px; color:var(--ink-soft); padding:.4rem 0 1rem; }
 
+  .rec { margin-top:1rem; border-top:1px solid var(--hairline); padding-top:.4rem; }
+  .rec summary { min-height:44px; display:flex; align-items:center; gap:8px; cursor:pointer; font-family:'Playfair Display',serif; font-size:18px; font-weight:600; list-style:none; }
+  .rec summary::-webkit-details-marker { display:none; }
+  .rec summary::after { content:''; width:8px; height:8px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); margin-left:4px; transition:transform .3s var(--ease-liquid); }
+  .rec[open] summary::after { transform:rotate(-135deg); }
+  .rec-y { font-size:12.5px; color:var(--ink-faint); font-style:italic; margin-bottom:.6rem; }
+  .spec { width:100%; border-collapse:collapse; font-size:14px; }
+  .spec td { padding:7px 2px; border-top:1px solid var(--hairline); vertical-align:top; }
+  .spec tr:first-child td { border-top:none; }
+  .spec td:last-child { text-align:right; white-space:nowrap; font-weight:700; padding-left:12px; }
+  .spec tr.n td:first-child::after { content:' new'; font-size:10.5px; font-weight:700; color:#c9533e; }
+  html[data-theme="dark"] .spec tr.n td:first-child::after { color:#ffb3a5; }
+  .steps { margin:.4rem 0 0 1.2rem; font-size:14px; line-height:1.55; color:var(--ink-soft); }
+  .steps li { padding:3px 0; }
+  .prep { font-size:13.5px; line-height:1.5; color:var(--ink-soft); margin-top:.4rem; }
+  .prep b { color:var(--ink); }
   /* Saved */
   .saved-row { display:flex; gap:10px; align-items:flex-start; padding:.8rem 0; border-top:1px solid var(--hairline); }
   .saved-row:first-of-type { border-top:none; }
@@ -524,7 +540,7 @@ const TRENDS = [
   { id: 'calm', name: 'Feelings as flavors', word: 'Golden', stage: 'Emerging', tags: ['warm spice', 'floral', 'comfort'], src: ['ift'],
     why: 'Forecasters expect flavors sold on how they make you feel, soothing and calming. Ginger turmeric, vanilla and cooling spices carry it.',
     bridges: ['natalies-carrot-ginger-turmeric-apple-juice', 'lavender-syrup', 'chai-concentrate', 'light-amber-honey', 'fresh-mint', 'oat-milk'],
-    adds: [N('golden turmeric syrup', ['flavor'], [], ['warm spice', 'earthy'], 'Bar'), N('cardamom', ['seasoning', 'flavor', 'finish'], [], ['warm spice', 'floral'], 'Line')] }
+    adds: [N('golden turmeric syrup', ['flavor'], [], ['warm spice', 'earthy'], 'Bar'), N('cardamom', ['seasoning', 'flavor', 'finish'], [], ['warm spice', 'floral', 'dessert'], 'Line')] }
 ];
 const COOLING = [['Vegan as a claim', 'Down 40%'], ['Healthy as a claim', 'Down 30%'], ['Espresso', 'Down 22%'], ['Smoothies', 'Down 20%'], ['Protein powder', 'Down 19%'], ['Avocado toast', 'Down 18%'], ['Acai', 'Down 13%'], ['Oatmeal', 'Down 12%'], ['Tea', 'Down 11%'], ['Latte', 'Down 7%']];
 TRENDS.forEach(t => t.adds.forEach(a => { BY[a.id] = a; a.trend = t.id; }));
@@ -546,7 +562,7 @@ const FMT = {
   salad: { label: 'Salad', side: 'Kitchen', allowFruit: true, fixed: [], nouns: ['Salad'], note: 'Add chicken or Cajun shrimp.',
     slots: [{ r: ['greens'], min: 1, max: 2 }, { r: ['veg'], min: 2, max: 2 }, { r: ['fruit'], min: 0, max: 1, skip: ['banana', 'seasonal-fresh-fruit'] }, { r: ['cheese'], min: 1, max: 1 }, { r: ['crunch'], min: 1, max: 1, skip: ['ripple-chips', 'sweet-potato-chips'] }, { r: ['dressing'], min: 1, max: 1 }] },
   squeeze: { label: 'Sunrise Squeeze', side: 'Bar', fixed: [], nouns: ['Squeeze', 'Refresher', 'Spark'], note: 'Add a spark for natural caffeine.',
-    slots: [{ r: ['dbase'], min: 1, max: 1, skip: ['iced-tea'] }, { r: ['juice', 'flavor'], min: 1, max: 2, noAlc: true }, { r: ['rim', 'garnish', 'topping'], min: 0, max: 1, noAlc: true }] },
+    slots: [{ r: ['dbase'], min: 1, max: 1, skip: ['iced-tea'] }, { r: ['juice', 'flavor'], min: 1, max: 2, noAlc: true }, { r: ['rim', 'garnish', 'topping'], min: 0, max: 1, noAlc: true, skip: ['new-ube-cream'] }] },
   latte: { label: 'Latte', side: 'Bar', fixed: [], nouns: ['Latte'], note: 'Iced, with milk options and cold foam.',
     slots: [{ r: ['coffee'], min: 1, max: 1, only: ['espresso', 'cold-brew', 'chai-concentrate'] }, { r: ['milk'], min: 1, max: 1, skip: ['chocolate-milk'] }, { r: ['flavor'], min: 1, max: 2, noAlc: true, skip: ['simple-syrup', 'raspberry-puree'] }, { r: ['topping', 'finish', 'rim'], min: 0, max: 1, skip: ['salt-rim', 'sugar-rim', 'natural-caffeine-spark'] }] },
   cocktail: { label: 'Cocktail', side: 'Bar', fixed: [], nouns: ['Spritz', 'Mule', 'Mimosa', 'Sour'], note: 'Brunch cocktail.',
@@ -623,7 +639,7 @@ function genOne(avoid) {
     }
   });
   const picks = fill.flat();
-  return build(f, trend, fixed, picks, blocked);
+  return build(f, trend, fixed, picks, blocked, fill);
 }
 function generate() {
   const out = [], names = new Set(), tr = new Set();
@@ -636,7 +652,7 @@ function respin(n) {
   currents[n] = c; renderTickets(n);
 }
 
-function build(f, trend, fixed, picks, blocked) {
+function build(f, trend, fixed, picks, blocked, fill) {
   const all = [...picks, ...fixed];
   const hero = picks.find(i => i.isNew) || picks.find(i => i.roles.includes('protein')) || picks.slice().sort((a, b) => a.uses - b.uses)[0] || all[0];
   let noun = f.nouns ? f.nouns[Math.floor(Math.random() * f.nouns.length)] : null;
@@ -653,7 +669,9 @@ function build(f, trend, fixed, picks, blocked) {
   const order = S.fmt === 'benny' || S.fmt === 'toast' ? [...picks, ...fixed.filter(i => i.id !== 'griddled-herb-focaccia' && i.id !== 'multigrain-toast')] : all;
   let desc = order.filter(i => !i.roles.includes('carrier')).map(i => i.name).join(', ');
   const carrier = all.find(i => i.roles.includes('carrier')); if (carrier) desc += ', ' + carrier.name;
-  return { name, desc, fmt: S.fmt, fmtLabel: f.label, note: f.note, trend, ings: all, fixedIds: fixed.map(i => i.id), blocked };
+  const parts = fill.flatMap((arr, k) => arr.map(i => ({ i, role: i.roles.find(r => f.slots[k].r.includes(r)) || i.roles[0] }))).concat(fixed.map(i => ({ i, role: i.roles[0], fixed: true })));
+  const c = { name, desc, fmt: S.fmt, fmtLabel: f.label, note: f.note, trend, ings: all, fixedIds: fixed.map(i => i.id), blocked, parts };
+  c.recipe = recipe(c); return c;
 }
 function titleCase(s) { return s.replace(/\b([a-z])/g, c => c.toUpperCase()).replace(/\bAnd\b/g, 'and'); }
 
@@ -678,6 +696,105 @@ function warnings(c) {
 const DIETNAME = { V: 'Vegetarian', VE: 'Vegan', GF: 'Gluten friendly', DF: 'Dairy free' };
 const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
+/* --- recipes: starting specs for the test kitchen --- */
+const PREP = {
+  'new-calabrian-chili-honey': 'Whisk 1 cup honey with 2 tbsp crushed Calabrian chili paste and a pinch of salt. Hold at room temp up to 7 days.',
+  'new-ancho-honey-butter': 'Whip 1 lb softened butter with 1/4 cup honey, 1 tbsp ancho chili powder and 1 tsp salt. Hold chilled, temper before service.',
+  'new-chili-crisp': 'Purchase ready to use. Most brands contain soy, so check the label before calling it gluten friendly.',
+  'new-gochujang-aioli': 'Whisk 1 cup mayo, 3 tbsp gochujang, 1 tbsp lime juice and 1 tsp honey. Hold chilled 5 days.',
+  'new-doubanjiang-glaze': 'Simmer 1/4 cup doubanjiang, 1/4 cup honey, 2 tbsp rice vinegar and 1/4 cup water for 3 minutes. Cool and hold chilled.',
+  'new-quick-pickled-vegetables': 'Shave 1 lb carrot, cucumber and radish. Pour over a hot brine of 1 cup rice vinegar, 1 cup water, 2 tbsp sugar and 1 tbsp salt. Chill 2 hours.',
+  'new-griddled-crispy-chicken-cutlet': 'Pound chicken breast to 1/2 inch. Season flour, dip in buttermilk egg wash, press into panko. To order, crisp on an oiled flat top 3 to 4 minutes a side to 165°F.',
+  'new-smashed-crispy-potatoes': 'Boil baby potatoes until tender, cool and smash flat. To order, crisp in butter on the flat top 4 minutes a side and salt.',
+  'new-sausage-gravy': 'Brown 1 lb bulk sausage, stir in 1/4 cup flour and cook 2 minutes. Whisk in 1 qt milk and simmer until thick. Season with plenty of black pepper.',
+  'new-salsa-verde': 'Roast 1 lb tomatillos, 1 poblano and 1/2 onion until charred. Blend with cilantro, lime juice and salt.',
+  'new-cotija': 'Purchase and crumble.',
+  'new-baked-tortilla-strips': 'Cut flour tortillas into thin strips, toss with oil and salt, bake at 375°F for 8 to 10 minutes until crisp.',
+  'new-ceremonial-matcha': 'Purchase. Whisk 2 g matcha with 2 oz warm water until no lumps remain.',
+  'new-hojicha': 'Steep 2 tbsp hojicha in 8 oz hot water for 3 minutes, strain and chill. Batch daily.',
+  'new-matcha-glaze': 'Whisk 2 cups powdered sugar, 1 tbsp matcha and 3 tbsp milk until smooth.',
+  'new-strawberry-cold-foam': 'Blend 1 cup cold foam base with 2 oz strawberry puree to order.',
+  'new-passion-fruit-puree': 'Purchase frozen puree. Thaw under refrigeration.',
+  'new-guava-jam': 'Melt 1 lb guava paste with 1/2 cup water and 1 tbsp lime juice until spreadable. Cool and hold chilled.',
+  'new-ube-cream': 'Whip 2 cups heavy cream with 1/4 cup ube halaya and 2 tbsp powdered sugar to soft peaks.',
+  'new-dragon-fruit': 'Purchase frozen cubes, or peel and dice fresh.',
+  'new-whipped-feta': 'Blend 8 oz feta, 4 oz cream cheese, 2 tbsp olive oil and lemon zest until smooth.',
+  'new-labneh': 'Stir 1 tsp salt into 1 qt plain Greek yogurt and strain in cheesecloth overnight under refrigeration.',
+  'new-burnt-honey': 'Cook 1 cup honey in a saucepan until it darkens and smells toasty, 4 to 6 minutes. Off heat, whisk in 2 tbsp water.',
+  'new-hibiscus-syrup': 'Steep 1/2 cup dried hibiscus in 2 cups hot simple syrup for 15 minutes, strain and chill.',
+  'new-sumac': 'Purchase ground.',
+  'new-preserved-lemon': 'Purchase jarred. Rinse, discard pulp and mince the peel.',
+  'new-pomegranate-molasses': 'Purchase.',
+  'new-tahini-drizzle': 'Whisk 1 cup tahini, 1/4 cup lemon juice, 1/2 cup water, 1 tbsp honey and salt until pourable.',
+  'new-black-sesame-crunch': 'Toss 1 cup black sesame seeds with 2 tbsp honey and a pinch of salt. Bake at 300°F for 10 minutes, cool and crumble.',
+  'new-malted-milk': 'Purchase malted milk powder.',
+  'new-miso-butter': 'Whip 1 lb softened butter with 1/4 cup white miso.',
+  'new-tart-cherries': 'Purchase dried or frozen tart cherries.',
+  'new-toasted-garlic-crumbs': 'Toast 2 cups panko in butter with 2 tbsp minced garlic until golden. Season with salt.',
+  'new-oven-crisped-shallots': 'Slice shallots thin, toss in oil and salt, bake at 325°F for 20 to 25 minutes, stirring often, until golden.',
+  'new-seasoned-black-beans': 'Simmer canned black beans with cumin, garlic, salt and a squeeze of lime for 10 minutes.',
+  'new-roasted-chickpeas': 'Toss drained chickpeas with oil, salt and smoked paprika. Roast at 400°F for 25 to 30 minutes.',
+  'new-golden-turmeric-syrup': 'Simmer 2 cups simple syrup with 2 tbsp turmeric, 1 tbsp grated ginger and a pinch of black pepper for 5 minutes. Strain.',
+  'new-cardamom': 'Purchase ground.'
+};
+const UNIT = { 'hardwood-smoked-bacon': '3 strips', 'turkey-bacon': '3 strips', 'sausage-patty': '2 patties', 'chicken-sausage-patty': '2 patties', 'vegan-sausage-patty': '2 patties',
+  'four-ounce-beef-patty': '1 patty, 4 oz', 'black-bean-patty': '1 patty', 'new-griddled-crispy-chicken-cutlet': '1 cutlet, 4 oz', 'cold-smoked-atlantic-salmon': '2 oz', 'cajun-shrimp': '5 shrimp',
+  'avocado': '1/2 avocado', 'sliced-tomato': '2 slices', 'hollandaise': '2 oz', 'herbed-goat-cheese-fondue': '1.5 oz', 'white-truffle-oil': '1/2 tsp', 'powdered-sugar': 'dust',
+  'cinnamon-maple-sugar': '1 tsp', 'morning-belle-sprinkles': '1 tsp', 'scallions': '1 tbsp', 'fresh-mint': '3 leaves', 'smoked-paprika': 'pinch', 'sea-salt': 'pinch', 'everything-bagel-seasoning': '1 tsp',
+  'chia-seeds': '1 tsp', 'whipped-cream': '2 oz', 'cold-foam': '2 oz', 'natural-caffeine-spark': '1 pump', 'thick-cut-brioche': '2 slices', 'cinnamon-rolls': '2 rolls',
+  'buttermilk-pancake-batter': '3 pancakes, 6 oz batter', 'buckwheat-pancake-batter': '3 pancakes, 6 oz batter', 'belgian-waffle-batter': '1 waffle, 7 oz batter', 'doughnut-waffle-batter': '1 waffle, 7 oz batter',
+  'espresso': '2 shots', 'cold-brew': '8 oz', 'chai-concentrate': '4 oz', 'new-ceremonial-matcha': '2 g, whisked', 'new-hojicha': '6 oz', 'new-cardamom': 'pinch', 'new-sumac': '1/2 tsp',
+  'new-chili-crisp': '1 tsp', 'new-cotija': '1 oz', 'new-malted-milk': '1 tbsp', 'signature-potatoes': '6 oz', 'cheddar-cheese-grits': '8 oz', 'tri-colored-quinoa': '5 oz', 'new-smashed-crispy-potatoes': '6 oz',
+  'new-strawberry-cold-foam': '2 oz', 'new-ube-cream': '2 oz' };
+function portion(i, role, fmt) {
+  if (UNIT[i.id]) return UNIT[i.id];
+  if (role === 'egg') return fmt === 'omelet' ? '3 eggs' : fmt === 'handheld' ? '1 egg' : '2 eggs';
+  if (role === 'carrier') return i.id === 'multigrain-toast' ? '2 slices' : '1 each';
+  const bar = { spirit: '1.5 oz', juice: fmt === 'squeeze' ? '3 oz' : '1.5 oz', dbase: '8 oz', mixer: '3 oz', bubbles: '3 oz', flavor: fmt === 'latte' ? '1 oz' : '0.75 oz', milk: '8 oz', topping: '2 oz', rim: 'half rim', coffee: '8 oz' };
+  if (bar[role]) return bar[role];
+  const k = { protein: '3 oz', cheese: '1 oz', veg: '1.5 oz', greens: fmt === 'salad' ? '3 oz' : '1 oz', fruit: '2 oz', starch: '6 oz', sauce: '1.5 oz', dressing: '2 oz',
+    spread: fmt === 'toast' ? '2 oz' : '1.5 oz', crunch: '0.5 oz', garnish: '1 tsp', seasoning: 'pinch', sweet: '1.5 oz', finish: '1 tsp', gbase: '1 portion' };
+  return k[role] || '1 portion';
+}
+const names = a => { const n = a.map(p => p.i.name); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; };
+function recipe(c) {
+  const P = c.parts, by = r => P.filter(p => !p.fixed && r.includes(p.role)), f = c.fmt, steps = [];
+  const hot = (st, verb) => { const a = P.filter(p => p.i.station === st && !p.fixed && !['carrier', 'egg', 'gbase', 'starch', 'garnish', 'crunch', 'seasoning', 'finish'].includes(p.role)); if (a.length) steps.push(`${verb} ${names(a)}.`); };
+  const cook = () => { hot('Flat top', 'Heat on the flat top:'); hot('Saute', 'Saute until hot:'); hot('Oven', 'Warm in the oven:'); };
+  const top = (r, lead) => { const a = by(r); if (a.length) steps.push(`${lead} ${names(a)}.`); };
+  if (f === 'benny') { steps.push('Griddle the herb focaccia until golden on both sides.'); cook(); steps.push('Poach 2 eggs to order.');
+    steps.push(`Build on the focaccia: ${names(by(['protein', 'veg']))}, then the eggs. Ladle 2 oz hollandaise over the top.`); top(['sauce', 'spread'], 'Finish with'); top(['garnish', 'seasoning', 'crunch'], 'Garnish with'); }
+  else if (f === 'omelet') { cook(); steps.push('Whisk 3 eggs and pour into a hot buttered nonstick pan. Pull the edges in until just set.');
+    steps.push(`Fill with ${names(by(['protein', 'veg', 'cheese']))}. Fold and plate seam side down.`); top(['sauce'], 'Drizzle with'); top(['garnish', 'seasoning'], 'Garnish with'); }
+  else if (f === 'bowl') { top(['starch'], 'Heat and portion into the bowl:'); cook(); top(['protein', 'veg'], 'Layer on top:'); top(['cheese'], 'Melt over the top:'); top(['sauce'], 'Finish with'); top(['garnish', 'seasoning', 'crunch'], 'Garnish with'); }
+  else if (f === 'toast') { steps.push('Toast 2 slices of thick cut multigrain.'); cook(); top(['spread'], 'Spread edge to edge with'); top(['veg', 'fruit', 'protein'], 'Layer on'); top(['garnish', 'finish', 'seasoning', 'crunch', 'sweet'], 'Finish with'); }
+  else if (f === 'handheld') { const car = by(['carrier'])[0]; cook(); if (by(['egg']).length) steps.push('Cook the egg to order on the flat top.');
+    steps.push(`Warm the ${car ? car.i.name : 'bread'} on the flat top.`); steps.push(`Build: ${names(by(['protein', 'egg', 'cheese', 'veg', 'sauce', 'crunch']))}.`);
+    if (car && car.i.id === 'flour-tortilla') steps.push('Roll tight and griddle seam side down to seal. Cut on the bias.'); }
+  else if (f === 'griddle') { const b = by(['gbase'])[0], id = b && b.i.id;
+    steps.push(id === 'thick-cut-brioche' || id === 'cinnamon-rolls' ? `Dip the ${b.i.name} in house French toast batter and griddle at 350°F, 2 minutes a side.` : id && id.includes('waffle') ? `Bake the ${b.i.name.replace(' batter', '')} in the waffle iron until golden.` : `Ladle 2 oz portions of ${b ? b.i.name.replace(' batter', '') : 'batter'} on a 350°F griddle. Flip when the bubbles set.`);
+    top(['fruit'], 'Stack and top with'); top(['sweet', 'spread'], 'Finish with'); top(['crunch'], 'Scatter'); top(['finish'], 'Dust with'); steps.push('Syrup on the side.'); }
+  else if (f === 'salad') { steps.push(`Toss ${names(by(['greens']))} with ${names(by(['dressing']))}.`); top(['veg', 'fruit'], 'Arrange on top:'); top(['cheese'], 'Crumble over'); top(['crunch'], 'Finish with'); }
+  else if (f === 'squeeze') { top(['rim'], 'Rim a 16 oz cup with'); steps.push('Fill the cup with ice.'); top(['juice', 'flavor'], 'Add'); top(['dbase'], 'Top with'); steps.push('Stir to blend.'); top(['topping', 'garnish', 'finish'], 'Finish with'); }
+  else if (f === 'latte') { steps.push('Fill a 16 oz cup with ice.'); top(['flavor'], 'Add'); top(['milk'], 'Pour in'); top(['coffee'], 'Float on top:'); top(['topping', 'finish'], 'Crown with'); }
+  else if (f === 'cocktail') { top(['rim'], 'Rim the glass with'); top(['spirit', 'juice', 'flavor'], 'Shake hard with ice:'); const bub = by(['bubbles', 'mixer']);
+    steps.push(bub.length ? `Strain into ${bub.some(p => p.role === 'bubbles') ? 'a flute' : 'a rocks glass over fresh ice'} and top with ${names(bub)}.` : 'Strain over fresh ice.'); top(['garnish'], 'Garnish with'); }
+  if (c.note && !['squeeze', 'latte', 'cocktail'].includes(f)) steps.push(c.note);
+  const prep = P.filter(p => p.i.isNew).map(p => ({ name: p.i.name, text: PREP[p.i.id] || 'Source and spec before testing.' }));
+  return { spec: P.map(p => ({ name: p.i.name, amt: portion(p.i, p.role, f), isNew: !!p.i.isNew })), steps, prep, yield: ['squeeze', 'latte', 'cocktail'].includes(f) ? '1 drink' : '1 plate' };
+}
+function recipeHTML(r) {
+  return `<details class="rec"><summary>Recipe</summary>
+    <div class="rec-y">Yield ${r.yield}. Starting spec for the test kitchen. Weigh it, taste it, adjust it, then send it to Iris for costing.</div>
+    <table class="spec"><tbody>${r.spec.map(s => `<tr${s.isNew ? ' class="n"' : ''}><td>${esc(s.name)}</td><td>${esc(s.amt)}</td></tr>`).join('')}</tbody></table>
+    <div class="mini-h">Build</div><ol class="steps">${r.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    ${r.prep.length ? `<div class="mini-h">Prep for new SKUs</div>${r.prep.map(p => `<p class="prep"><b>${esc(p.name)}.</b> ${esc(p.text)}</p>`).join('')}` : ''}
+  </details>`;
+}
+function recipeText(c, r) {
+  return `${c.name.toUpperCase()}\n${c.desc}\n\nYield ${r.yield}\n${r.spec.map(s => `${s.amt}  ${s.name}${s.isNew ? ' (new SKU)' : ''}`).join('\n')}\n\nBuild\n${r.steps.map((s, n) => `${n + 1}. ${s}`).join('\n')}${r.prep.length ? '\n\nPrep\n' + r.prep.map(p => `${p.name}: ${p.text}`).join('\n') : ''}`;
+}
+
 function ticketHTML(c, opts) {
   const sc = score(c.ings), w = warnings(c);
   const chips = c.ings.map(i => {
@@ -699,13 +816,15 @@ function ticketHTML(c, opts) {
     </div>
     <div class="badges">${c.trend && c.trend.stage ? `<span class="badge st-${c.trend.stage}">${c.trend.stage}</span>` : ''}${sc.diet.map(d => `<span class="badge">${DIETNAME[d]}</span>`).join('')}</div>
     ${c.why ? `<div class="why"><b>Why it works.</b> ${esc(c.why)}</div>` : c.trend ? `<div class="why"><b>Why now.</b> ${esc(c.trend.why)}</div>` : ''}
-    ${w.map(x => `<div class="warn">${esc(x)}</div>`).join('')}`;
+    ${w.map(x => `<div class="warn">${esc(x)}</div>`).join('')}
+    ${c.recipe ? recipeHTML(c.recipe) : ''}`;
 }
 
 function renderTickets(flash) {
   $('tickets').innerHTML = currents.map((c, n) => { const sc = score(c.ings);
     return `<div class="glass ticket ${sc.news ? 'glow-yellow' : 'glow-green'}" style="--glow:${sc.news ? .5 : .65}" data-card="${n}">${ticketHTML(c, { lockable: true })}
-      <div class="btn-row"><button class="btn" type="button" data-save="${n}">Save</button><button class="btn" type="button" data-respin="${n}">Respin this one</button></div></div>`; }).join('');
+      <div class="btn-row"><button class="btn" type="button" data-save="${n}">Save</button><button class="btn" type="button" data-respin="${n}">Respin this one</button><button class="btn" type="button" data-copyrec="${n}">Copy recipe</button></div></div>`; }).join('');
+  $('tickets').querySelectorAll('[data-copyrec]').forEach(b => b.onclick = () => { const c = currents[+b.dataset.copyrec]; copy(recipeText(c, c.recipe), b); });
   $('tickets').querySelectorAll('[data-save]').forEach(b => b.onclick = () => { saveConcept(currents[+b.dataset.save], b.closest('.glass')); b.textContent = 'Saved'; });
   $('tickets').querySelectorAll('[data-respin]').forEach(b => b.onclick = () => respin(+b.dataset.respin));
   $('tickets').querySelectorAll('[data-lock]').forEach(b => b.onclick = () => { const id = b.dataset.lock; locked.has(id) ? locked.delete(id) : locked.add(id);
@@ -719,16 +838,16 @@ $('spin').onclick = generate;
 let saved = store.get('mb-lab-saved', []);
 function saveConcept(c, card) {
   const sc = score(c.ings);
-  saved.unshift({ name: c.name, desc: c.desc, fmt: c.fmtLabel, trend: c.trend ? c.trend.name : 'Pantry only', news: c.ings.filter(i => i.isNew).map(i => i.name), have: sc.have, total: sc.total, at: new Date().toLocaleDateString() });
+  saved.unshift({ name: c.name, desc: c.desc, fmt: c.fmtLabel, trend: c.trend ? c.trend.name : 'Pantry only', news: c.ings.filter(i => i.isNew).map(i => i.name), have: sc.have, total: sc.total, at: new Date().toLocaleDateString(), rec: c.recipe ? recipeText(c, c.recipe) : '' });
   saved = saved.slice(0, 30); store.set('mb-lab-saved', saved); renderSaved();
   if (card) { card.classList.remove('bloom'); void card.offsetWidth; card.classList.add('bloom'); }
 }
 function renderSaved() {
   const el = $('saved');
   el.innerHTML = (saved.length ? saved.map((s, n) => `<div class="saved-row"><div><b>${esc(s.name)}</b><p>${esc(s.desc)}</p><p>${esc(s.fmt)} · ${esc(s.trend)} · ${s.have}/${s.total} on hand${s.news.length ? ' · New: ' + esc(s.news.join(', ')) : ''}</p></div><button class="x" type="button" data-del="${n}" aria-label="Remove ${esc(s.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')
-    + `<div class="btn-row"><button class="btn" type="button" id="copySaved">Copy shortlist</button></div>` : `<p class="empty">Save the concepts worth a test kitchen run. They stay on this device.</p>`);
+    + `<div class="btn-row"><button class="btn" type="button" id="copySaved">Copy shortlist with recipes</button></div>` : `<p class="empty">Save the concepts worth a test kitchen run. They stay on this device.</p>`);
   el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { saved.splice(+b.dataset.del, 1); store.set('mb-lab-saved', saved); renderSaved(); });
-  const cp = $('copySaved'); if (cp) cp.onclick = () => copy(saved.map(s => `${s.name.toUpperCase()}\n${s.desc}\n${s.fmt} | ${s.trend} | ${s.have}/${s.total} on hand${s.news.length ? ' | New SKUs: ' + s.news.join(', ') : ''}`).join('\n\n'), cp);
+  const cp = $('copySaved'); if (cp) cp.onclick = () => copy(saved.map(s => s.rec ? `${s.rec}\n${s.fmt} | ${s.trend} | ${s.have}/${s.total} on hand` : `${s.name.toUpperCase()}\n${s.desc}\n${s.fmt} | ${s.trend} | ${s.have}/${s.total} on hand${s.news.length ? ' | New SKUs: ' + s.news.join(', ') : ''}`).join('\n\n'), cp);
 }
 function copy(text, btn) { const done = () => { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = o, 1400); };
   if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => fallback()); else fallback();
