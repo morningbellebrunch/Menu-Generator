@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en" class="v32">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#eef1e6">
+<meta name="color-scheme" content="light dark">
+<title>Morning Belle Menu Lab</title>
+<!-- Built on MB starter kit v4. Glass engine (MBGlass), MBJelly, theme, dock and Hub pill copied from the kit. -->
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('mb-theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+  var c = t === 'dark' ? '#1c2f36' : '#eef1e6';
+  document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', c); });
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+  /* VOICE: a test kitchen notebook, playful but disciplined. IDEA: the pass ticket for a dish that does not exist yet.
+     PICTURE: the live concept card, built from real pantry chips. COLOUR and TYPE: MB v4 tokens, Playfair + DM Sans.
+     LAYOUT: controls, then the concept card as hero, then saved shortlist. Pantry and Trends as dock pages. */
+  :root {
+    --mb-green:#99C961; --mb-coral:#fc826d; --mb-teal:#3c5c68; --mb-pinkberry:#d70158;
+    --mb-yellow:#ffde5c; --mb-amber:#fbaf41; --mb-sage:#9bc4bc; --mb-charcoal:#4d4d4d; --mb-orange:#f46e3b;
+    --ink:rgba(28,48,58,0.95); --ink-soft:rgba(50,80,92,0.70); --ink-faint:rgba(60,92,104,0.52); --hairline:rgba(60,92,104,0.14);
+    --ease-spring:cubic-bezier(0.34,1.56,0.64,1); --ease-out:cubic-bezier(0.22,1,0.36,1); --ease-liquid:cubic-bezier(0.16,1.1,0.3,1);
+    --glass-tint:rgba(255,255,255,0.10);
+    --glass-blur:blur(7px) saturate(230%) brightness(1.1) contrast(1.06);
+    --glass-blur-lg:blur(34px) saturate(200%) brightness(1.1) contrast(1.03);
+    --surface:transparent;
+    --label-shadow:0 1px 3px rgba(255,255,255,0.7);
+    --header-glass:linear-gradient(180deg,rgba(255,255,255,0.55),rgba(255,255,255,0.22));
+    --dock-glass:linear-gradient(180deg,rgba(255,255,255,0.58),rgba(255,255,255,0.30));
+    --card-glass:linear-gradient(168deg,rgba(255,255,255,0.5) 0%,rgba(255,255,255,0.14) 40%,rgba(255,255,255,0.06) 70%,rgba(255,255,255,0.2) 100%);
+    --hero-em:linear-gradient(120deg,#5a8a2a,#3c5c68);
+    --drop:rgba(40,70,84,0.12);
+    --chip:rgba(255,255,255,0.55); --chip-on:rgba(153,201,97,0.30);
+    --lens-rim:conic-gradient(from 205deg,rgba(255,255,255,1) 0%,rgba(255,255,255,0.95) 10%,rgba(155,196,188,0.6) 20%,rgba(60,92,104,0.26) 32%,rgba(60,92,104,0.3) 46%,rgba(153,201,97,0.45) 58%,rgba(255,255,255,0.8) 68%,rgba(255,222,92,0.45) 78%,rgba(255,255,255,1) 88%,rgba(255,255,255,1) 100%);
+    --glass-edge:inset 0 0 0 1px rgba(255,255,255,0.5),inset 0 2px 1px -1px rgba(255,255,255,1),inset 0 -2px 2px -1px rgba(255,255,255,0.75),inset 3px 0 6px -3px rgba(255,255,255,0.8),inset -3px 0 6px -3px rgba(255,255,255,0.8),inset 0 -9px 14px -10px rgba(60,92,104,0.5),inset 0 9px 14px -10px rgba(60,92,104,0.28);
+  }
+  html[data-theme="dark"] {
+    --ink:rgba(238,246,248,0.96); --ink-soft:rgba(210,228,232,0.74); --ink-faint:rgba(200,220,226,0.55); --hairline:rgba(255,255,255,0.14);
+    --glass-tint:rgba(255,255,255,0.05); --surface:rgba(9,20,25,0.55);
+    --glass-blur:blur(7px) saturate(160%) brightness(0.92) contrast(1.05);
+    --glass-blur-lg:blur(34px) saturate(150%) brightness(0.9) contrast(1.02);
+    --label-shadow:0 1px 3px rgba(0,0,0,0.55);
+    --header-glass:linear-gradient(180deg,rgba(13,28,34,0.74),rgba(13,28,34,0.46));
+    --dock-glass:linear-gradient(180deg,rgba(20,40,48,0.66),rgba(10,22,27,0.80));
+    --card-glass:linear-gradient(170deg,rgba(255,255,255,0.10) 0%,rgba(255,255,255,0.03) 45%,rgba(255,255,255,0.06) 100%);
+    --hero-em:linear-gradient(120deg,#b9e08a,#9bc4bc);
+    --drop:rgba(0,0,0,0.38);
+    --chip:rgba(255,255,255,0.08); --chip-on:rgba(153,201,97,0.28);
+    --lens-rim:conic-gradient(from 205deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.45) 10%,rgba(155,196,188,0.35) 20%,rgba(0,0,0,0.25) 32%,rgba(0,0,0,0.3) 46%,rgba(153,201,97,0.3) 58%,rgba(255,255,255,0.35) 68%,rgba(255,222,92,0.25) 78%,rgba(255,255,255,0.55) 88%,rgba(255,255,255,0.55) 100%);
+    --glass-edge:inset 0 0 0 1px rgba(255,255,255,0.14),inset 0 2px 1px -1px rgba(255,255,255,0.5),inset 0 -2px 2px -1px rgba(255,255,255,0.16),inset 3px 0 6px -3px rgba(255,255,255,0.2),inset -3px 0 6px -3px rgba(255,255,255,0.2),inset 0 -9px 14px -10px rgba(0,0,0,0.55),inset 0 9px 14px -10px rgba(0,0,0,0.3);
+  }
+  [hidden] { display:none !important; }
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; min-width:0; }
+  html { background-color:#eef1e6; color-scheme:light; -webkit-text-size-adjust:100%; }
+  html[data-theme="dark"] { background-color:#1c2f36; color-scheme:dark; }
+  body { background-color:#eef1e6; isolation:isolate; font-family:'DM Sans',sans-serif; min-height:100vh; overflow-x:hidden; color:var(--ink); -webkit-font-smoothing:antialiased; }
+  html[data-theme="dark"] body { background-color:#1c2f36; }
+  ::selection { background:rgba(153,201,97,0.35); }
+  :focus-visible { outline:2px solid var(--mb-teal); outline-offset:3px; }
+  .bg-canvas { position:fixed; top:0; left:0; right:0; height:100vh; height:100lvh; z-index:-3; background:linear-gradient(175deg,#f3f5ec,#ecf0e4 58%,#e6ebdc); }
+  html[data-theme="dark"] .bg-canvas { background:linear-gradient(175deg,#2f4a54,#263e47 58%,#1c2f36); }
+  .orb { position:fixed; border-radius:50%; z-index:-2; filter:blur(20px);
+    background:radial-gradient(circle,rgba(255,255,255,0.95) 0 15%,rgba(255,255,255,0) 17%),repeating-conic-gradient(from 10deg,var(--cit) 0deg 41deg,rgba(255,255,255,0.88) 41deg 45deg); }
+  .cit1 { --cit:#f08a2e; width:62vmin; height:62vmin; opacity:0.6; top:calc(-3vh - 31vmin); left:calc(102vw - 31vmin); }
+  .cit2 { --cit:#e8456b; width:52vmin; height:52vmin; opacity:0.58; top:calc(52vh - 26vmin); left:calc(-4vw - 26vmin); }
+  .cit3 { --cit:#8cc45e; width:60vmin; height:60vmin; opacity:0.6; top:calc(102vh - 30vmin); left:calc(72vw - 30vmin); }
+  html[data-theme="dark"] .orb { opacity:0.33; }
+  @keyframes riseIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+  .rise { opacity:0; animation:riseIn 0.7s var(--ease-out) forwards; }
+  .d1{animation-delay:.05s} .d2{animation-delay:.14s} .d3{animation-delay:.23s} .d4{animation-delay:.32s}
+  .glass::after, #dock::after { content:''; position:absolute; inset:0; border-radius:inherit; padding:1.4px; background:var(--lens-rim);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude; opacity:0.8; pointer-events:none; z-index:4; }
+
+  .site-header { position:sticky; top:0; z-index:300; isolation:isolate; padding-top:env(safe-area-inset-top,0px); }
+  .site-header::before { content:''; position:absolute; inset:0; z-index:-1; background:var(--header-glass);
+    backdrop-filter:blur(28px) saturate(210%) brightness(1.12); -webkit-backdrop-filter:blur(28px) saturate(210%) brightness(1.12);
+    box-shadow:inset 0 1px 1px rgba(255,255,255,0.95),0 6px 24px rgba(40,70,84,0.07); opacity:var(--hp,0); }
+  html[data-theme="dark"] .site-header::before { box-shadow:inset 0 1px 1px rgba(255,255,255,0.12),0 6px 24px rgba(0,0,0,0.35); }
+  .header-inner { max-width:860px; margin:0 auto; padding:0 1.25rem; display:flex; align-items:center; gap:12px; height:58px; }
+  .header-name { font-family:'Playfair Display',serif; font-size:17px; font-weight:600; line-height:1.15; }
+  .header-sub { font-size:9px; font-weight:600; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.22em; margin-top:1px; }
+  .theme-switch { margin-left:auto; display:flex; align-items:center; min-height:44px; border:none; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .theme-track { position:relative; isolation:isolate; width:64px; height:32px; border-radius:999px; display:flex; align-items:center; justify-content:space-between; padding:0 9px; color:var(--ink-faint);
+    background:linear-gradient(170deg,rgba(255,255,255,0.45),rgba(255,255,255,0.10)),var(--glass-tint); backdrop-filter:var(--glass-blur); -webkit-backdrop-filter:var(--glass-blur);
+    box-shadow:var(--glass-edge),0 4px 12px rgba(40,70,84,0.10); transition:transform .16s var(--ease-out); }
+  .theme-track svg { width:14px; height:14px; position:relative; z-index:1; }
+  .theme-knob { position:absolute; top:3px; left:3px; width:26px; height:26px; border-radius:999px; z-index:0;
+    background:linear-gradient(170deg,rgba(255,255,255,0.95),rgba(255,255,255,0.55)),rgba(255,222,92,0.35);
+    box-shadow:inset 0 1.5px 1px rgba(255,255,255,1),0 3px 8px rgba(40,70,84,0.22); transition:left .5s var(--ease-liquid),width .25s var(--ease-liquid); }
+  .theme-switch:active .theme-knob { width:32px; } .theme-switch:active .theme-track { transform:scale(0.95); }
+  .theme-switch:focus-visible { outline:none; } .theme-switch:focus-visible .theme-track { outline:2px solid var(--mb-teal); outline-offset:3px; }
+  .theme-track .i-sun { color:#c9851c; } html[data-theme="dark"] .theme-track .i-sun { color:var(--ink-faint); } html[data-theme="dark"] .theme-track .i-moon { color:#dbe8ff; }
+  html[data-theme="dark"] .theme-knob { left:35px; background:linear-gradient(170deg,rgba(255,255,255,0.28),rgba(255,255,255,0.06)),rgba(60,92,104,0.85); box-shadow:inset 0 1.5px 1px rgba(255,255,255,0.35),0 3px 10px rgba(0,0,0,0.45); }
+  .hub-back { display:flex; align-items:center; min-height:44px; flex-shrink:0; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+  .hub-pill { position:relative; isolation:isolate; display:flex; align-items:center; gap:3px; height:32px; padding:0 13px 0 8px; border-radius:999px; font-size:12.5px; font-weight:700; color:var(--ink);
+    background:linear-gradient(170deg,rgba(255,255,255,0.45),rgba(255,255,255,0.10)),var(--glass-tint); box-shadow:var(--glass-edge),0 4px 12px rgba(40,70,84,0.10); transition:transform .42s var(--ease-liquid); }
+  .hub-pill svg { width:16px; height:16px; color:var(--mb-green); transition:transform .42s var(--ease-liquid); }
+  html[data-theme="dark"] .hub-pill svg { color:#b9e08a; }
+  .hub-back:hover .hub-pill svg { transform:translateX(-3px); } .hub-back:active .hub-pill { transform:scale(.92); }
+
+  .page-wrap { max-width:860px; margin:0 auto; padding:1.25rem 1.25rem calc(120px + env(safe-area-inset-bottom,0px)); }
+  .hero { text-align:center; padding:1.6rem 1rem 1rem; }
+  .hero-headline { font-family:'Playfair Display',serif; font-size:clamp(30px,5.4vw,44px); font-weight:600; line-height:1.08; letter-spacing:-0.01em; margin-bottom:.55rem; text-wrap:balance;
+    transform-origin:50% 0; transform:translateY(calc(var(--hp,0) * -18px)) scale(calc(1 - var(--hp,0) * 0.14)); opacity:calc(1 - var(--hp,0) * 1.15); }
+  .hero-headline em { font-style:italic; font-weight:500; background:var(--hero-em); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  .hero-sub { font-size:14px; font-weight:500; color:var(--ink-soft); max-width:480px; margin:0 auto; line-height:1.55; opacity:calc(1 - var(--hp,0) * 1.6); }
+  .page-wrap .page { display:none; } .page-wrap .page.active { display:block; }
+
+  .section-label { display:flex; align-items:center; gap:10px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.22em; color:var(--ink-faint); margin:1.9rem 0 1rem; }
+  .section-label::before { content:''; width:6px; height:6px; border-radius:50%; flex-shrink:0; background:var(--dot,var(--mb-green)); box-shadow:0 0 8px var(--dot,var(--mb-green)); }
+  .section-label::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,var(--hairline),transparent); }
+  .dot-coral{--dot:#fc826d} .dot-sage{--dot:#9bc4bc} .dot-amber{--dot:#fbaf41} .dot-teal{--dot:#3c5c68}
+  .glass { position:relative; isolation:isolate; border-radius:22px; padding:1.3rem 1.35rem; margin-bottom:1.1rem;
+    background:var(--card-glass),var(--surface); backdrop-filter:var(--glass-blur-lg); -webkit-backdrop-filter:var(--glass-blur-lg);
+    box-shadow:var(--glass-edge),0 20px 44px var(--drop),0 4px 14px rgba(40,70,84,0.07); }
+  .glass::after { opacity:.55; padding:1.3px; }
+  .eyebrow { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.16em; color:var(--mb-teal); margin-bottom:.35rem; }
+  html[data-theme="dark"] .eyebrow { color:var(--mb-sage); }
+  .card-title { font-family:'Playfair Display',serif; font-size:19px; font-weight:600; margin-bottom:.4rem; line-height:1.2; }
+  .card-body { font-size:14px; line-height:1.6; color:var(--ink-soft); }
+  .btn-row { display:flex; gap:.6rem; flex-wrap:wrap; margin-top:1rem; }
+  .btn { position:relative; isolation:isolate; min-height:44px; padding:11px 20px; border-radius:999px; border:none; cursor:pointer; font:inherit; font-size:13px; font-weight:700; color:var(--ink);
+    background:linear-gradient(168deg,rgba(255,255,255,0.5),rgba(255,255,255,0.12) 60%,rgba(255,255,255,0.18)),var(--glass-tint);
+    box-shadow:var(--glass-edge),0 10px 24px var(--drop); transition:transform .3s var(--ease-liquid); display:inline-flex; align-items:center; gap:7px; }
+  html[data-theme="dark"] .btn:not(.primary) { background:rgba(255,255,255,0.08); }
+  .btn:hover { transform:translateY(-2px); } .btn:active { transform:scale(.95); }
+  .btn.primary { background:linear-gradient(160deg,rgba(153,201,97,.95),rgba(90,138,42,.92)); color:#fff; }
+  .btn.coral { background:linear-gradient(160deg,rgba(252,130,109,.95),rgba(214,92,72,.92)); color:#fff; }
+  .btn[disabled] { opacity:.55; cursor:wait; }
+  .btn svg { width:16px; height:16px; }
+  .footer { text-align:center; padding:1.6rem 0 0; font-size:11px; color:var(--ink-faint); line-height:1.6; }
+  .footer a { color:inherit; }
+  .foot-leaf { display:inline-block; width:12px; height:12px; vertical-align:-1px; margin-right:6px; }
+  .foot-leaf svg { display:block; width:100%; height:100%; }
+
+  /* Controls */
+  .ctl { margin-bottom:1rem; }
+  .ctl-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.16em; color:var(--ink-faint); margin-bottom:.5rem; display:flex; justify-content:space-between; gap:8px; }
+  .ctl-label b { font-weight:700; color:var(--mb-teal); letter-spacing:.04em; text-transform:none; font-size:12px; }
+  html[data-theme="dark"] .ctl-label b { color:#b9e08a; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { min-height:40px; padding:8px 14px; border-radius:999px; border:none; cursor:pointer; font:inherit; font-size:13px; font-weight:600; color:var(--ink-soft);
+    background:var(--chip); box-shadow:inset 0 0 0 1px var(--hairline); transition:transform .3s var(--ease-liquid),background .2s ease,color .2s ease; -webkit-tap-highlight-color:transparent; }
+  .chip:hover { color:var(--ink); } .chip:active { transform:scale(.93); }
+  .chip[aria-pressed="true"] { background:var(--chip-on); color:var(--ink); box-shadow:inset 0 0 0 1.5px rgba(153,201,97,.75),0 4px 12px rgba(153,201,97,.25); }
+  .chip small { font-weight:600; opacity:.7; margin-left:4px; }
+  .grp { font-size:11px; font-weight:600; color:var(--ink-faint); margin:2px 4px 0 0; align-self:center; }
+  select, input[type=search] { width:100%; min-height:44px; border-radius:14px; border:none; padding:10px 14px; font:inherit; font-size:16px; color:var(--ink);
+    background:var(--chip); box-shadow:inset 0 0 0 1px var(--hairline); appearance:none; -webkit-appearance:none; }
+  select { background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%); background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%; background-size:6px 6px; background-repeat:no-repeat; padding-right:36px; }
+  html[data-theme="dark"] select option { background:#1c2f36; }
+  input[type=range] { width:100%; accent-color:#7fb04a; height:32px; }
+  .row2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1rem; }
+  @media (max-width:600px){ .row2 { grid-template-columns:minmax(0,1fr); gap:0; } }
+  .toggle { display:flex; align-items:center; gap:10px; min-height:44px; font-size:14px; color:var(--ink-soft); cursor:pointer; }
+  .toggle input { width:20px; height:20px; accent-color:#7fb04a; }
+
+  /* Concept ticket */
+  .ticket { --glow:0; }
+  .ticket .t-name { font-family:'Playfair Display',serif; font-size:clamp(28px,5vw,38px); font-weight:600; line-height:1.06; letter-spacing:-.01em; margin:.15rem 0 .55rem; text-wrap:balance; }
+  .ticket .t-desc { font-size:15.5px; line-height:1.55; color:var(--ink-soft); }
+  .ticket .t-note { font-size:12.5px; color:var(--ink-faint); margin-top:.35rem; font-style:italic; }
+  .ings { display:flex; flex-wrap:wrap; gap:6px; margin-top:1rem; }
+  .ing { display:inline-flex; align-items:center; gap:6px; min-height:38px; padding:6px 12px; border-radius:12px; border:none; font:inherit; font-size:13px; font-weight:600; cursor:pointer; color:var(--ink);
+    background:var(--chip); box-shadow:inset 0 0 0 1px var(--hairline); transition:transform .3s var(--ease-liquid); }
+  .ing:active { transform:scale(.94); }
+  .ing .u { font-size:11px; font-weight:700; color:var(--ink-faint); }
+  .ing.new { background:rgba(252,130,109,.16); box-shadow:inset 0 0 0 1.5px rgba(252,130,109,.6); }
+  .ing.new .u { color:#c9533e; } html[data-theme="dark"] .ing.new .u { color:#ffb3a5; }
+  .ing.fixed { opacity:.78; cursor:default; }
+  .ing[aria-pressed="true"] { box-shadow:inset 0 0 0 2px var(--mb-teal); }
+  html[data-theme="dark"] .ing[aria-pressed="true"] { box-shadow:inset 0 0 0 2px #b9e08a; }
+  .ing svg { width:12px; height:12px; }
+  .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:1.1rem; }
+  .stat { padding:10px 10px 9px; border-radius:14px; background:var(--chip); box-shadow:inset 0 0 0 1px var(--hairline); }
+  .stat b { display:block; font-family:'Playfair Display',serif; font-size:22px; font-weight:600; line-height:1.1; white-space:nowrap; }
+  .stat span { font-size:11px; font-weight:600; color:var(--ink-faint); line-height:1.3; display:block; }
+  @media (max-width:420px){ .stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .badges { display:flex; flex-wrap:wrap; gap:6px; margin-top:.9rem; }
+  .badge { font-size:11px; font-weight:700; letter-spacing:.06em; padding:4px 9px; border-radius:999px; background:rgba(155,196,188,.25); color:var(--ink-soft); }
+  .badge.st-Emerging { background:rgba(252,130,109,.22); } .badge.st-Rising { background:rgba(153,201,97,.28); } .badge.st-Mainstream { background:rgba(60,92,104,.2); }
+  .why { margin-top:.9rem; font-size:13.5px; line-height:1.55; color:var(--ink-soft); padding-top:.8rem; border-top:1px solid var(--hairline); }
+  .why b { color:var(--ink); }
+  .warn { margin-top:.6rem; font-size:13px; line-height:1.5; padding:9px 12px; border-radius:12px; background:rgba(251,175,65,.16); color:var(--ink); }
+  .hint { font-size:12.5px; color:var(--ink-faint); margin-top:.7rem; }
+  .ai-cards .ticket .t-name { font-size:clamp(24px,4.4vw,30px); }
+  .ai-status { font-size:13.5px; color:var(--ink-soft); padding:.4rem 0 1rem; }
+
+  /* Saved */
+  .saved-row { display:flex; gap:10px; align-items:flex-start; padding:.8rem 0; border-top:1px solid var(--hairline); }
+  .saved-row:first-of-type { border-top:none; }
+  .saved-row div { flex:1; } .saved-row b { font-family:'Playfair Display',serif; font-size:16px; font-weight:600; display:block; }
+  .saved-row p { font-size:13px; color:var(--ink-soft); line-height:1.45; margin-top:2px; }
+  .x { width:44px; height:44px; border:none; background:none; color:var(--ink-faint); cursor:pointer; border-radius:999px; flex-shrink:0; }
+  .x svg { width:16px; height:16px; }
+  .empty { font-size:14px; color:var(--ink-faint); padding:.3rem 0; }
+
+  /* Pantry */
+  .kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+  @media (max-width:520px){ .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .prow { border-top:1px solid var(--hairline); }
+  .prow:first-child { border-top:none; }
+  .prow > button { width:100%; display:grid; grid-template-columns:minmax(0,1fr) 92px; gap:10px; align-items:center; text-align:left; background:none; border:none; font:inherit; color:inherit; cursor:pointer; min-height:52px; padding:8px 2px; }
+  .pname { font-size:14.5px; font-weight:600; line-height:1.3; }
+  .pmeta { font-size:12px; color:var(--ink-faint); margin-top:2px; line-height:1.35; }
+  .bar { height:8px; border-radius:99px; background:var(--hairline); overflow:hidden; position:relative; }
+  .bar i { position:absolute; inset:0 auto 0 0; border-radius:99px; background:linear-gradient(90deg,#99C961,#5a8a2a); }
+  .bar.one i { background:linear-gradient(90deg,#fbaf41,#fc826d); }
+  .usen { font-size:12px; font-weight:700; color:var(--ink-soft); text-align:right; margin-bottom:4px; white-space:nowrap; }
+  .pdetail { font-size:13px; color:var(--ink-soft); line-height:1.55; padding:0 2px 12px; }
+  .pdetail .dg { display:inline-block; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:99px; background:rgba(153,201,97,.22); margin:4px 4px 0 0; }
+  .pcount { font-size:12.5px; color:var(--ink-faint); margin:.2rem 0 .6rem; }
+
+  /* Trends */
+  .tsrc { font-size:12px; margin-top:.6rem; color:var(--ink-faint); }
+  .tsrc a { color:inherit; text-underline-offset:2px; }
+  .mini { display:flex; flex-wrap:wrap; gap:5px; margin-top:.5rem; }
+  .mini span { font-size:12px; padding:4px 9px; border-radius:99px; background:var(--chip); box-shadow:inset 0 0 0 1px var(--hairline); }
+  .mini span.n { background:rgba(252,130,109,.14); box-shadow:inset 0 0 0 1px rgba(252,130,109,.45); }
+  .mini-h { font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); margin-top:.85rem; }
+  .cool li { list-style:none; display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-top:1px solid var(--hairline); font-size:14px; }
+  .cool li:first-child { border-top:none; }
+  .cool li b { color:#c9533e; white-space:nowrap; } html[data-theme="dark"] .cool li b { color:#ffb3a5; }
+
+  /* Dock (kit) */
+  #dock { position:fixed; left:50%; bottom:calc(12px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:400; display:flex; align-items:center; gap:2px; padding:5px; border-radius:999px; isolation:isolate;
+    background:var(--dock-glass); backdrop-filter:blur(20px) saturate(210%) brightness(1.08); -webkit-backdrop-filter:blur(20px) saturate(210%) brightness(1.08);
+    box-shadow:var(--glass-edge),0 18px 44px rgba(40,70,84,0.22),0 4px 12px rgba(40,70,84,0.10); transition:padding .5s var(--ease-liquid); }
+  html[data-theme="dark"] #dock { box-shadow:var(--glass-edge),0 18px 44px rgba(0,0,0,0.5); }
+  .dock-pill { position:absolute; top:5px; bottom:5px; left:5px; width:0; border-radius:999px; z-index:0;
+    background:linear-gradient(170deg,rgba(255,255,255,0.75),rgba(255,255,255,0.25)),rgba(var(--pill,153,201,97),0.22);
+    transition:left .5s var(--ease-liquid),width .5s var(--ease-liquid),background .3s ease; }
+  #dock a { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:66px; max-width:90px; min-height:50px; padding:0 8px;
+    border-radius:999px; color:var(--ink-soft); text-decoration:none; font-size:10px; font-weight:600; overflow:hidden; -webkit-tap-highlight-color:transparent;
+    transition:color .25s ease,max-width .5s var(--ease-liquid),min-width .5s var(--ease-liquid),min-height .5s var(--ease-liquid),padding .5s var(--ease-liquid),opacity .3s ease,transform .16s var(--ease-out); }
+  #dock a svg { width:21px; height:21px; flex-shrink:0; }
+  #dock a .dl { white-space:nowrap; max-height:14px; transition:max-height .4s var(--ease-liquid),opacity .25s ease; }
+  #dock a:hover { color:var(--ink); } #dock a:active { transform:scale(.9); }
+  #dock a:focus-visible { outline:2px solid var(--mb-teal); outline-offset:-2px; }
+  #dock a.on { color:var(--on,var(--ink)); }
+  #dock.compact { padding:4px; } #dock.compact a { min-height:44px; min-width:44px; }
+  #dock.compact a:not(.on) { max-width:0; min-width:0; padding:0; opacity:0; pointer-events:none; }
+  #dock.compact a .dl { max-height:0; opacity:0; } #dock.compact .dock-pill { top:4px; bottom:4px; }
+
+  /* v4 glass (kit section 9) */
+  #glc { position:fixed; top:0; left:0; width:100vw; height:100vh; height:100lvh; z-index:-2; display:none; pointer-events:none; }
+  html.v32.gl #glc { display:block; } html.v32.gl .orb, html.v32.gl .bg-canvas { display:none; }
+  html.v32 { --glass-edge:inset 0 1.2px 0 rgba(255,255,255,1),inset 1px 0 0 rgba(255,255,255,0.46),inset -1px 0 0 rgba(255,255,255,0.46),inset 0 -16px 22px -14px rgba(255,255,255,0.846),0 18px 34px -18px rgba(30,56,64,0.6),0 2px 3px -2px rgba(30,56,64,0.3);
+    --card-glass:linear-gradient(180deg,rgba(255,255,255,0.66),rgba(255,255,255,0.22)); --drop:transparent;
+    --dock-glass:linear-gradient(180deg,rgba(255,255,255,0.62),rgba(255,255,255,0.16)); --header-glass:linear-gradient(180deg,rgba(255,255,255,0.62),rgba(255,255,255,0.16)); }
+  html.v32[data-theme="dark"] { --glass-edge:inset 0 1.2px 0 rgba(255,255,255,0.48),inset 1px 0 0 rgba(255,255,255,0.221),inset -1px 0 0 rgba(255,255,255,0.221),inset 0 -16px 22px -14px rgba(255,255,255,0.276),0 18px 34px -18px rgba(0,0,0,0.78),0 2px 3px -2px rgba(0,0,0,0.5);
+    --card-glass:linear-gradient(180deg,rgba(255,255,255,0.14),rgba(255,255,255,0.04)); --surface:rgba(9,20,25,0.22); --drop:transparent;
+    --dock-glass:linear-gradient(180deg,rgba(255,255,255,0.14),rgba(255,255,255,0.03)); --header-glass:linear-gradient(180deg,rgba(255,255,255,0.14),rgba(255,255,255,0.03)); }
+  html.v32.gl .glass, html.v32.gl .theme-track, html.v32.gl .hub-pill, html.v32.gl .btn { backdrop-filter:none; -webkit-backdrop-filter:none; }
+  html.v32.gl .site-header::before { backdrop-filter:blur(5px) saturate(170%) brightness(1.05); -webkit-backdrop-filter:blur(5px) saturate(170%) brightness(1.05); }
+  html.v32.gl #dock { backdrop-filter:blur(1.5px) saturate(160%); -webkit-backdrop-filter:blur(1.5px) saturate(160%); }
+  html.v32 #dock a { text-shadow:var(--label-shadow); }
+  html.v32 .theme-track, html.v32 .hub-pill, html.v32 .btn:not(.primary):not(.coral) { background:linear-gradient(180deg,rgba(255,255,255,0.62),rgba(255,255,255,0.16)); }
+  html.v32[data-theme="dark"] .theme-track, html.v32[data-theme="dark"] .hub-pill, html.v32[data-theme="dark"] .btn:not(.primary):not(.coral) { background:linear-gradient(180deg,rgba(255,255,255,0.14),rgba(255,255,255,0.03)); }
+  html.v32 .dock-pill { background:linear-gradient(170deg,rgba(255,255,255,0.42),rgba(255,255,255,0.06)),rgba(var(--pill,153,201,97),0.24);
+    box-shadow:inset 0 1.5px 1px rgba(255,255,255,1),inset 0 -8px 14px -6px rgba(var(--pill,153,201,97),0.55),0 6px 18px rgba(var(--pill,153,201,97),0.42); }
+  html.v32[data-theme="dark"] .dock-pill { background:linear-gradient(170deg,rgba(255,255,255,0.12),rgba(255,255,255,0.01)),rgba(var(--pill,153,201,97),0.26);
+    box-shadow:inset 0 1.5px 1px rgba(255,255,255,0.3),inset 0 -8px 14px -6px rgba(var(--pill,153,201,97),0.6),0 6px 20px rgba(var(--pill,153,201,97),0.4); }
+  html.v32:not(.gl) .glass { backdrop-filter:blur(6px) saturate(220%) brightness(1.08); -webkit-backdrop-filter:blur(6px) saturate(220%) brightness(1.08); }
+
+  /* Light inside the glass (kit section 10) */
+  @property --glow { syntax:'<number>'; inherits:true; initial-value:0; }
+  .glass { --glow-c:153,201,97; transition:--glow .7s var(--ease-out); }
+  .glass::before { content:''; position:absolute; inset:0; border-radius:inherit; z-index:-1; pointer-events:none;
+    background:radial-gradient(120% 95% at 50% 118%,rgba(var(--glow-c),calc(var(--glow,0) * 0.55)) 0%,rgba(var(--glow-c),calc(var(--glow,0) * 0.18)) 45%,rgba(var(--glow-c),0) 75%);
+    box-shadow:inset 0 -16px 28px -14px rgba(var(--glow-c),calc(var(--glow,0) * 0.75)); }
+  .glow-green { --glow-c:153,201,97; } .glow-coral { --glow-c:252,130,109; } .glow-yellow { --glow-c:255,222,92; }
+  .glass.bloom::before { animation:mbBloom 1.2s var(--ease-out); }
+  @keyframes mbBloom { 0%,100% { filter:none; transform:none; } 30% { filter:brightness(1.9) saturate(1.3); transform:scale(1.02); } }
+  @media (max-width:480px) { .hero { padding:1.2rem .5rem .8rem; } .glass { padding:1.15rem 1.05rem; } }
+  @media (prefers-reduced-motion:reduce) { .glass.bloom::before { animation:none !important; } .rise { animation-duration:.01s; } * { transition-duration:.01s !important; } }
+</style>
+</head>
+<body>
+<canvas id="glc" aria-hidden="true"></canvas>
+<div class="bg-canvas"></div>
+<div class="orb cit1"></div><div class="orb cit2"></div><div class="orb cit3"></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="hub-back" id="hubBack" href="https://morningbellebrunch.github.io/manager-hub/" aria-label="Back to the Manager Hub">
+      <span class="hub-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Hub</span>
+    </a>
+    <div>
+      <div class="header-name">Menu Lab</div>
+      <div class="header-sub">Morning Belle</div>
+    </div>
+    <button class="theme-switch" id="themeSwitch" type="button" aria-label="Dark mode" aria-pressed="false">
+      <span class="theme-track">
+        <span class="theme-knob" aria-hidden="true"></span>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+      </span>
+    </button>
+  </div>
+</header>
+
+<div class="page-wrap">
+  <section class="page active" id="lab">
+  <div class="hero rise d1">
+    <h1 class="hero-headline">Build the next Belle <em>favorite.</em></h1>
+    <p class="hero-sub">Pick a format and a trend. Spin until it sings.</p>
+  </div>
+    <div class="glass rise d2" id="controls">
+      <div class="ctl">
+        <div class="ctl-label">Format</div>
+        <div class="chips" id="fmtChips"></div>
+      </div>
+      <div class="row2">
+        <div class="ctl">
+          <div class="ctl-label"><label for="trendSel">Trend</label></div>
+          <select id="trendSel"></select>
+        </div>
+        <div class="ctl">
+          <div class="ctl-label"><label for="creat">Creativity</label><b id="creatOut"></b></div>
+          <input type="range" id="creat" min="1" max="5" step="1" value="3">
+        </div>
+      </div>
+      <div class="ctl" style="margin-bottom:.2rem">
+        <div class="ctl-label">Diet</div>
+        <div class="chips" id="dietChips"></div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="under"> Pull from single use ingredients first</label>
+    </div>
+
+    <div class="section-label dot-coral">Three ideas</div>
+    <div id="tickets" aria-live="polite"></div>
+    <div class="btn-row" style="margin:0 0 .4rem"><button class="btn primary" type="button" id="spin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Spin all three</button></div>
+    <div class="hint">Tap an ingredient to keep it in the next spin. Respin swaps one idea and keeps the other two.</div>
+
+    <div class="section-label dot-amber">Shortlist</div>
+    <div class="glass" id="saved"></div>
+  </section>
+
+  <section class="page" id="pantry">
+    <div class="section-label dot-sage">Pantry</div>
+    <div class="glass">
+      <div class="eyebrow" id="srcLine"></div>
+      <div class="card-title">Every ingredient on the menu, and where it works</div>
+      <div class="kpis" id="kpis"></div>
+      <div class="btn-row"><button class="btn" type="button" id="copyCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copy as CSV</button></div>
+    </div>
+    <div class="glass">
+      <div class="ctl"><input type="search" id="q" placeholder="Search ingredients or menu items" aria-label="Search ingredients"></div>
+      <div class="ctl"><div class="chips" id="sideChips"></div></div>
+      <div class="ctl"><div class="chips" id="catChips"></div></div>
+      <label class="toggle"><input type="checkbox" id="onlyOne"> Single use only</label>
+      <div class="pcount" id="pcount"></div>
+      <div id="plist"></div>
+    </div>
+  </section>
+
+  <section class="page" id="trends">
+    <div class="section-label dot-teal">Trend radar</div>
+    <div id="tlist"></div>
+  </section>
+
+  <div class="footer"><span class="foot-leaf" aria-hidden="true"><svg viewBox="0 0 200 200"><path fill="#99C961" d="M85.64 200.08 C76.47 198.96 68.17 195.93 56.22 189.34 C44.12 182.67 34.99 178.86 24.97 176.30 C23.33 175.88 21.73 175.53 21.43 175.53 C21.13 175.53 20.82 175.43 20.74 175.31 C20.44 174.82 28.71 164.63 33.62 159.43 C42.27 150.26 49.74 144.21 57.30 140.24 C66.87 135.23 77.84 133.52 88.89 135.32 C98.17 136.83 107.73 140.88 116.23 146.90 C121.09 150.35 125.52 154.39 133.20 162.40 C136.14 165.46 137.36 166.34 139.66 167.05 C143.41 168.21 145.25 167.26 144.85 164.37 C144.66 162.99 143.33 160.55 142.03 159.20 C140.77 157.88 138.84 156.68 132.21 153.06 C125.83 149.58 122.63 147.63 118.38 144.61 C105.77 135.66 94.31 122.15 87.52 108.24 C80.90 94.68 79.24 81.44 82.04 64.54 C83.27 57.07 85.24 48.80 87.16 43.04 C91.88 28.85 100.71 14.54 111.83 3.06 C113.47 1.38 114.89 -0.00 114.99 -0.00 C115.10 -0.00 115.93 1.41 116.84 3.14 C117.75 4.87 118.70 6.59 118.95 6.95 C119.19 7.32 120.25 8.91 121.29 10.49 C125.60 17.03 133.31 26.65 140.81 34.83 C145.63 40.09 147.64 42.35 151.06 46.32 C161.95 58.98 169.34 69.40 172.41 76.39 C177.12 87.16 177.54 97.69 173.77 111.11 C171.24 120.13 169.02 125.11 162.12 137.20 C158.81 143.00 156.65 147.17 155.57 149.83 C153.52 154.87 153.06 159.39 154.27 162.76 C155.95 167.49 159.80 172.71 166.54 179.40 C169.87 182.71 175.49 187.71 178.33 189.89 C179.04 190.44 179.63 190.97 179.64 191.07 C179.65 191.18 174.54 191.26 168.30 191.26 L156.95 191.26 L155.81 188.99 C155.18 187.74 154.06 185.81 153.32 184.68 C148.89 177.98 144.31 174.78 139.16 174.78 C137.17 174.79 133.65 175.61 132.62 176.32 C132.19 176.62 130.15 178.51 128.09 180.52 C123.07 185.41 117.38 190.02 111.99 193.55 C105.13 198.04 97.65 200.29 89.92 200.21 C87.98 200.19 86.05 200.13 85.64 200.08 Z"/></svg></span>Morning Belle Internal Reference. Menu Lab.<br>No fryer kitchen: every build runs on the flat top, saute, oven and cold line.<br>Concepts are starting points. Cost and test every build before it ships.</div>
+</div>
+
+<nav id="dock" data-mode="pages" aria-label="App pages">
+  <span class="dock-pill" aria-hidden="true"></span>
+  <a href="#lab" data-c="153,201,97" data-on="#5a8a2a" data-on-dark="#b9e08a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span class="dl">Lab</span></a>
+  <a href="#pantry" data-c="155,196,188" data-on="#4f8a7f" data-on-dark="#9bc4bc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M4 9.5h16M4 15h16M10 6.5h4M10 12h4M10 17.5h4"/></svg><span class="dl">Pantry</span></a>
+  <a href="#trends" data-c="60,92,104" data-on="#3c5c68" data-on-dark="#a9c9d3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span class="dl">Trends</span></a>
+</nav>
+
+<script id="db" type="application/json">{"ingredients":[{"id":"center-cut-ham","name":"center cut ham","category":"Proteins","side":"Kitchen","roles":["protein"],"flags":["M"],"tags":["smoky","salty","savory"],"station":"Flat top","short":"Ham","items":["Morning Belle Benedict","Meat Lovers Bowl","Ham and Cheese Melt","Farmers Bagel Stack","Breakfast Sides"],"diet":{"V":false,"VE":false,"GF":true,"DF":true},"uses":5},{"id":"hardwood-smoked-bacon","name":"hardwood smoked bacon","category":"Proteins","side":"Kitchen","roles":["protein","crunch"],"flags":["M"],"tags":["smoky","salty","savory","crunchy"],"station":"Flat top","short":"Bacon","items":["Chicken Bacon Ranch Omelet","Meat Lovers Bowl","Breakfast #1","Breakfast #2","Belle Wrap","Waffle BLT","Farmers Bagel Stack","BLTE","Breakfast Sides"],"diet":{"V":false,"VE":false,"GF":true,"DF":true},"uses":9},{"id":"sausage-patty","name":"sausage patty","category":"Proteins","side":"Kitchen","roles":["protein"],"flags":["M"],"tags":["savory","herbal"],"station":"Flat top","short":"Sausage","items":["Morning Belle Omelet","Meat Lovers Bowl","Breakfast #1","Breakfast #2","Breakfast Sides"],"diet":{"V":false,"VE":false,"GF":true,"DF":true},"uses":5},{"id":"chicken-sausage-patty","name":"chicken sausage patty","category":"Proteins","side":"Kitchen","roles":["protein"],"flags":["M"],"tags":["savory","herbal"],"station":"Flat top","short":"Chicken Sausage","items":["Breakfast Sides"],"diet":{"V":false,"VE":false,"GF":true,"DF":true},"uses":1},{"id":"turkey-bacon","name":"turkey bacon","category":"Proteins","side":"Kitchen","roles":["protein"],"flags":["M"],"tags":["smoky","salty"],"station":"Flat top","short":"Turkey Bacon","items":["Breakfast Sides"],"diet":{"V":false,"VE":false,"GF":true,"DF":true},"uses":1},{"id":"vegan-sausage-patty","name":"vegan sausage patty","category":"Proteins","side":"Kitchen","roles":["protein"],"flags":[],"tags":["savory","herbal"],"station":"Flat top","short":"Vegan Sausage","items":["Breakfast Sides"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"local-chorizo","name":"local chorizo","category":"Proteins","side":"Kitchen","roles":["protein"],"flags":["M"],"tags":["spicy","smoky","savory"],"station":"Saute","short":"Chorizo","items":["Shrimp and Chorizo Grits","Chorizo Breakfast Burrito"],"diet":{"V":false,"VE":false,"GF":true,"DF":true},"uses":2},{"id":"shredded-corned-beef","name":"shredded corned beef","category":"Proteins","side":"Kitchen","roles":["protein"],"flags":["M"],"tags":["savory","salty","rich","comfort"],"station":"Flat top","short":"Corned Beef","items":["Farmhand Omelet","Farmhand Hash","Corned Beef"],"diet":{"V":false,"VE":false,"GF":true,"DF":true},"uses":3},{"id":"chopped-chicken","name":"chopped chicken","category":"Proteins","side":"Kitchen","roles":["protein"],"flags":["M"],"tags":["savory"],"station":"Saute","short":"Chicken","items":["Chicken Bacon Ranch Omelet","Belle Wrap","Lunch Sides and Adds"],"diet":{"V":false,"VE":false,"GF":true,"DF":true},"uses":3},{"id":"seared-chicken-breast","name":"seared chicken breast","category":"Proteins","side":"Kitchen","roles":["protein"],"flags":["M"],"tags":["savory"],"station":"Flat top","short":"Chicken","items":["The Chicken and the Egg"],"diet":{"V":false,"VE":false,"GF":true,"DF":true},"uses":1},{"id":"cajun-shrimp","name":"cajun shrimp","category":"Proteins","side":"Kitchen","roles":["protein"],"flags":["F"],"tags":["spicy","savory"],"station":"Saute","short":"Shrimp","items":["Shrimp and Chorizo Grits","Lunch Sides and Adds"],"diet":{"V":false,"VE":false,"GF":true,"DF":true},"uses":2},{"id":"cold-smoked-atlantic-salmon","name":"cold smoked Atlantic salmon","category":"Proteins","side":"Kitchen","roles":["protein"],"flags":["F"],"tags":["smoky","salty","rich"],"station":"Cold","short":"Smoked Salmon","items":["Smoked Salmon Benedict","Smoked Salmon Toast","Smoked Salmon Croissant"],"diet":{"V":false,"VE":false,"GF":true,"DF":true},"uses":3},{"id":"braised-shredded-pork","name":"braised shredded pork","category":"Proteins","side":"Kitchen","roles":["protein"],"flags":["M"],"tags":["smoky","rich","savory","comfort"],"station":"Saute","short":"Pulled Pork","items":["Belle Breakfast Burrito","Pulled Pork"],"diet":{"V":false,"VE":false,"GF":true,"DF":true},"uses":2},{"id":"four-ounce-beef-patty","name":"four ounce beef patty","category":"Proteins","side":"Kitchen","roles":["protein"],"flags":["M"],"tags":["savory","rich"],"station":"Flat top","short":"Burger","items":["Breakfast Burger","Cheeseburger"],"diet":{"V":false,"VE":false,"GF":true,"DF":true},"uses":2},{"id":"black-bean-patty","name":"black bean patty","category":"Proteins","side":"Kitchen","roles":["protein"],"flags":[],"tags":["earthy","savory","fiber"],"station":"Flat top","short":"Black Bean","items":["Garden Burger"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"cage-free-eggs","name":"cage free eggs","category":"Eggs","side":"Kitchen","roles":["egg"],"flags":["E"],"tags":["rich","savory"],"station":"Flat top","short":"Egg","items":["Morning Belle Benedict","Smoked Salmon Benedict","Gardener's Benedict","Fresh Harvest Omelet","Morning Belle Omelet","Chicken Bacon Ranch Omelet","Farmhand Omelet","Build Your Own Omelet","Meat Lovers Bowl","Shrimp and Chorizo Grits","Farmhand Hash","Garden Grain Bowl","Truffle Mushroom Hash","Breakfast #1","Breakfast #2","Avocado Toast","Gardener's Toast","Smoked Salmon Toast","Breakfast Burger","Farmers Bagel Stack","The Chicken and the Egg","Belle Breakfast Burrito","Chorizo Breakfast Burrito","Smoked Salmon Croissant","BLTE","Breakfast Sides"],"diet":{"V":true,"VE":false,"GF":true,"DF":true},"uses":26},{"id":"egg-whites","name":"egg whites","category":"Eggs","side":"Kitchen","roles":["egg"],"flags":["E"],"tags":["savory"],"station":"Flat top","short":"Egg White","items":["Build Your Own Omelet"],"diet":{"V":true,"VE":false,"GF":true,"DF":true},"uses":1},{"id":"vegan-egg","name":"vegan egg","category":"Eggs","side":"Kitchen","roles":["egg"],"flags":[],"tags":["savory"],"station":"Flat top","short":"Vegan Egg","items":["Breakfast Sides"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"cheddar","name":"cheddar","category":"Cheese & Dairy","side":"Kitchen","roles":["cheese"],"flags":["D"],"tags":["salty","rich"],"station":"Line","short":"Cheddar","items":["Morning Belle Omelet","Meat Lovers Bowl","Ham and Cheese Melt","Cheeseburger"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":4},{"id":"pepper-jack","name":"pepper jack","category":"Cheese & Dairy","side":"Kitchen","roles":["cheese"],"flags":["D"],"tags":["spicy","rich"],"station":"Line","short":"Pepper Jack","items":["Farmhand Omelet","Meat Lovers Bowl","Farmhand Hash","Belle Wrap","Breakfast Burger","Chorizo Breakfast Burrito","Corned Beef"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":7},{"id":"provolone","name":"provolone","category":"Cheese & Dairy","side":"Kitchen","roles":["cheese"],"flags":["D"],"tags":["rich"],"station":"Line","short":"Provolone","items":["Chicken Bacon Ranch Omelet","Ham and Cheese Melt","Farmers Bagel Stack","Belle Breakfast Burrito","Pulled Pork"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":5},{"id":"goat-cheese","name":"goat cheese","category":"Cheese & Dairy","side":"Kitchen","roles":["cheese"],"flags":["D"],"tags":["tangy","creamy"],"station":"Cold","short":"Goat Cheese","items":["Truffle Mushroom Hash","Berry Bliss"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":2},{"id":"herbed-goat-cheese-fondue","name":"herbed goat cheese fondue","category":"Cheese & Dairy","side":"Kitchen","roles":["sauce","spread"],"flags":["D"],"tags":["tangy","creamy","herbal","rich"],"station":"Saute","short":"Goat Cheese","items":["Fresh Harvest Omelet","Gardener's Toast","Breakfast Sides","Lunch Sides and Adds"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":4},{"id":"fresh-mozzarella","name":"fresh mozzarella","category":"Cheese & Dairy","side":"Kitchen","roles":["cheese"],"flags":["D"],"tags":["creamy","fresh"],"station":"Cold","short":"Mozzarella","items":["Caprese Stack"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":1},{"id":"feta","name":"feta","category":"Cheese & Dairy","side":"Kitchen","roles":["cheese"],"flags":["D"],"tags":["salty","tangy"],"station":"Cold","short":"Feta","items":["Fiesta Harvest"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":1},{"id":"parmesan","name":"parmesan","category":"Cheese & Dairy","side":"Kitchen","roles":["cheese","garnish"],"flags":["D"],"tags":["salty","savory"],"station":"Cold","short":"Parmesan","items":["Belle's Caesar"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":1},{"id":"cream-cheese","name":"cream cheese","category":"Cheese & Dairy","side":"Kitchen","roles":["spread"],"flags":["D"],"tags":["creamy","tangy"],"station":"Cold","short":"Cream Cheese","items":["Breakfast Sides"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":1},{"id":"vanilla-whipped-greek-yogurt","name":"vanilla whipped greek yogurt","category":"Cheese & Dairy","side":"Kitchen","roles":["spread","sweet"],"flags":["D"],"tags":["creamy","tangy","sweet","dessert"],"station":"Cold","short":"Yogurt","items":["Butter Danish Bites","Parfait Bowl","Steel Cut Oats Bowl"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":3},{"id":"whipped-butter","name":"whipped butter","category":"Cheese & Dairy","side":"Kitchen","roles":["spread"],"flags":["D"],"tags":["rich"],"station":"Cold","short":"Butter","items":["Fresh Harvest Omelet","Morning Belle Omelet","Chicken Bacon Ranch Omelet","Farmhand Omelet","Build Your Own Omelet","Blueberry Pancakes","Breakfast #1","Belgian Waffle","French Toast","Buttermilk Pancakes"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":10},{"id":"whipped-cream","name":"whipped cream","category":"Cheese & Dairy","side":"Kitchen","roles":["finish","topping"],"flags":["D"],"tags":["sweet","creamy","dessert"],"station":"Cold","short":"Cream","items":["Chocolate Chip Pancakes","Belgian Waffle","French Toast","Spiked Cold Brew"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":4},{"id":"baby-spinach","name":"baby spinach","category":"Greens & Herbs","side":"Kitchen","roles":["veg","greens"],"flags":[],"tags":["fresh","earthy"],"station":"Cold","short":"Spinach","items":["Gardener's Benedict","Fresh Harvest Omelet","Chicken Bacon Ranch Omelet","Truffle Mushroom Hash","Smoked Salmon Toast","Waffle BLT","Smoked Salmon Croissant","Caprese Stack","Berry Bliss"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":9},{"id":"romaine","name":"romaine","category":"Greens & Herbs","side":"Kitchen","roles":["greens"],"flags":[],"tags":["fresh","crunchy"],"station":"Cold","short":"Romaine","items":["BLTE","Belle's Caesar","Fiesta Harvest"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":3},{"id":"spring-mix","name":"spring mix","category":"Greens & Herbs","side":"Kitchen","roles":["greens"],"flags":[],"tags":["fresh"],"station":"Cold","short":"Greens","items":["Morning Belle Benedict","Smoked Salmon Benedict","Gardener's Benedict","Fiesta Harvest","Breakfast Sides"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":5},{"id":"fresh-mint","name":"fresh mint","category":"Greens & Herbs","side":"Kitchen","roles":["garnish"],"flags":[],"tags":["herbal","fresh","bright"],"station":"Cold","short":"Mint","items":["Doughnut Waffle","Butter Danish Bites","Acai Berry Bowl","Parfait Bowl","Banana Pudding French Toast","Buckwheat Pancakes","Sunrise Mule"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":7},{"id":"scallions","name":"scallions","category":"Greens & Herbs","side":"Kitchen","roles":["garnish","veg"],"flags":[],"tags":["fresh","herbal","savory"],"station":"Cold","short":"Scallion","items":["Morning Belle Benedict","Morning Belle Omelet","Chicken Bacon Ranch Omelet","Shrimp and Chorizo Grits","Farmhand Hash","Gardener's Toast"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":6},{"id":"roasted-red-peppers","name":"roasted red peppers","category":"Vegetables","side":"Kitchen","roles":["veg"],"flags":[],"tags":["sweet","smoky"],"station":"Saute","short":"Red Pepper","items":["Fresh Harvest Omelet","Morning Belle Omelet","Farmhand Hash","Gardener's Toast","Belle Breakfast Burrito","Garden Burger"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":6},{"id":"mushrooms","name":"mushrooms","category":"Vegetables","side":"Kitchen","roles":["veg"],"flags":[],"tags":["earthy","savory"],"station":"Saute","short":"Mushroom","items":["Fresh Harvest Omelet","Morning Belle Omelet","Garden Grain Bowl","Truffle Mushroom Hash","Gardener's Toast","Belle Breakfast Burrito"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":6},{"id":"caramelized-onions","name":"caramelized onions","category":"Vegetables","side":"Kitchen","roles":["veg"],"flags":[],"tags":["sweet","savory","comfort"],"station":"Saute","short":"Onion","items":["Fresh Harvest Omelet","Farmhand Omelet","Farmhand Hash","Garden Grain Bowl","Truffle Mushroom Hash"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":5},{"id":"poblano-peppers","name":"poblano peppers","category":"Vegetables","side":"Kitchen","roles":["veg"],"flags":[],"tags":["spicy","earthy","smoky"],"station":"Saute","short":"Poblano","items":["Farmhand Omelet","Shrimp and Chorizo Grits","Chorizo Breakfast Burrito"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":3},{"id":"roasted-artichoke-hearts","name":"roasted artichoke hearts","category":"Vegetables","side":"Kitchen","roles":["veg"],"flags":[],"tags":["tangy","savory"],"station":"Saute","short":"Artichoke","items":["Gardener's Benedict","Gardener's Toast","Belle's Caesar"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":3},{"id":"sun-dried-tomatoes","name":"sun dried tomatoes","category":"Vegetables","side":"Kitchen","roles":["veg"],"flags":[],"tags":["tangy","sweet"],"station":"Cold","short":"Sun Dried Tomato","items":["Gardener's Benedict","Chicken Bacon Ranch Omelet"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"cherry-tomatoes","name":"cherry tomatoes","category":"Vegetables","side":"Kitchen","roles":["veg"],"flags":[],"tags":["fresh","bright"],"station":"Cold","short":"Tomato","items":["Morning Belle Benedict","Smoked Salmon Benedict","Gardener's Benedict","Garden Grain Bowl","Truffle Mushroom Hash","Avocado Toast","Fiesta Harvest","Breakfast Sides"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":8},{"id":"sliced-tomato","name":"sliced tomato","category":"Vegetables","side":"Kitchen","roles":["veg"],"flags":[],"tags":["fresh"],"station":"Cold","short":"Tomato","items":["Belle Wrap","Waffle BLT","The Chicken and the Egg","Smoked Salmon Croissant","BLTE","Cheeseburger"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":6},{"id":"marinated-tomatoes","name":"marinated tomatoes","category":"Vegetables","side":"Kitchen","roles":["veg"],"flags":[],"tags":["bright","tangy"],"station":"Cold","short":"Tomato","items":["Caprese Stack","Belle's Caesar"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"avocado","name":"avocado","category":"Vegetables","side":"Kitchen","roles":["veg","spread"],"flags":[],"tags":["creamy","fresh"],"station":"Cold","short":"Avocado","items":["Smoked Salmon Benedict","Garden Grain Bowl","Belle Wrap","Avocado Toast","Gardener's Toast","Garden Burger","Fiesta Harvest"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":7},{"id":"pickled-red-onions","name":"pickled red onions","category":"Vegetables","side":"Kitchen","roles":["veg","garnish"],"flags":[],"tags":["tangy","bright"],"station":"Cold","short":"Pickled Onion","items":["Belle Wrap","Smoked Salmon Toast","Smoked Salmon Croissant","Corned Beef","Caprese Stack","Cheeseburger","Belle's Caesar","Berry Bliss"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":8},{"id":"roasted-corn","name":"roasted corn","category":"Vegetables","side":"Kitchen","roles":["veg"],"flags":[],"tags":["sweet","smoky"],"station":"Saute","short":"Corn","items":["Shrimp and Chorizo Grits","Chorizo Breakfast Burrito","Fiesta Harvest"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":3},{"id":"banana-peppers","name":"banana peppers","category":"Vegetables","side":"Kitchen","roles":["veg"],"flags":[],"tags":["tangy","bright"],"station":"Cold","short":"Banana Pepper","items":["Pulled Pork","Corned Beef","Fiesta Harvest"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":3},{"id":"sriracha-honey-glazed-sweet-potatoes","name":"sriracha honey glazed sweet potatoes","category":"Vegetables","side":"Kitchen","roles":["veg","starch"],"flags":["H"],"tags":["sweet","spicy","swicy"],"station":"Oven","short":"Sweet Potato","items":["Garden Grain Bowl"],"diet":{"V":true,"VE":false,"GF":true,"DF":true},"uses":1},{"id":"blueberries","name":"blueberries","category":"Fruit","side":"Kitchen","roles":["fruit"],"flags":[],"tags":["sweet","fruity"],"station":"Cold","short":"Blueberry","items":["Doughnut Waffle","Acai Berry Bowl","Steel Cut Oats Bowl","Blueberry Pancakes","Berry Bliss"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":5},{"id":"strawberries","name":"strawberries","category":"Fruit","side":"Kitchen","roles":["fruit"],"flags":[],"tags":["sweet","fruity","bright"],"station":"Cold","short":"Strawberry","items":["Butter Danish Bites","Acai Berry Bowl","Banana Pudding French Toast","Buckwheat Pancakes","Berry Bliss"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":5},{"id":"kiwi","name":"kiwi","category":"Fruit","side":"Kitchen","roles":["fruit"],"flags":[],"tags":["tart","bright","tropical"],"station":"Cold","short":"Kiwi","items":["Butter Danish Bites","Acai Berry Bowl"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"banana","name":"banana","category":"Fruit","side":"Kitchen","roles":["fruit"],"flags":[],"tags":["sweet","comfort"],"station":"Cold","short":"Banana","items":["Acai Berry Bowl","Steel Cut Oats Bowl","Banana Pudding French Toast","Buckwheat Pancakes"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":4},{"id":"fresh-berries","name":"fresh berries","category":"Fruit","side":"Kitchen","roles":["fruit"],"flags":[],"tags":["sweet","fruity"],"station":"Cold","short":"Berry","items":["Parfait Bowl","Cinnamon Roll French Toast","Belgian Waffle"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":3},{"id":"seasonal-fresh-fruit","name":"seasonal fresh fruit","category":"Fruit","side":"Kitchen","roles":["fruit"],"flags":[],"tags":["sweet","fresh"],"station":"Cold","short":"Fruit","items":["Breakfast Sides"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"signature-potatoes","name":"signature potatoes","category":"Starches & Grains","side":"Kitchen","roles":["starch"],"flags":[],"tags":["savory","crunchy","comfort"],"station":"Flat top","short":"Potato","items":["Farmhand Omelet","Meat Lovers Bowl","Farmhand Hash","Truffle Mushroom Hash","Breakfast #1","Belle Breakfast Burrito","Chorizo Breakfast Burrito","Breakfast Sides","Lunch Sides and Adds"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":9},{"id":"cheddar-cheese-grits","name":"cheddar cheese grits","category":"Starches & Grains","side":"Kitchen","roles":["starch"],"flags":["D"],"tags":["creamy","rich","comfort"],"station":"Saute","short":"Grits","items":["Shrimp and Chorizo Grits","Breakfast Sides"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":2},{"id":"tri-colored-quinoa","name":"tri colored quinoa","category":"Starches & Grains","side":"Kitchen","roles":["starch"],"flags":[],"tags":["earthy","fiber"],"station":"Cold","short":"Quinoa","items":["Garden Grain Bowl"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"steel-cut-oats","name":"steel cut oats","category":"Starches & Grains","side":"Kitchen","roles":["starch","gbase"],"flags":[],"tags":["earthy","comfort","fiber"],"station":"Saute","short":"Oats","items":["Steel Cut Oats Bowl","Breakfast Sides"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"loaded-potatoes","name":"loaded potatoes","category":"Starches & Grains","side":"Kitchen","roles":["starch"],"flags":["D","M"],"tags":["rich","comfort"],"station":"Flat top","short":"Loaded Potato","items":["Lunch Sides and Adds"],"diet":{"V":false,"VE":false,"GF":true,"DF":false},"uses":1},{"id":"homestyle-potato-salad","name":"homestyle potato salad","category":"Starches & Grains","side":"Kitchen","roles":["starch"],"flags":["E"],"tags":["tangy","comfort"],"station":"Cold","short":"Potato Salad","items":["Lunch Sides and Adds"],"diet":{"V":true,"VE":false,"GF":true,"DF":true},"uses":1},{"id":"chilled-quinoa-salad","name":"chilled quinoa salad","category":"Starches & Grains","side":"Kitchen","roles":["starch"],"flags":[],"tags":["fresh","earthy"],"station":"Cold","short":"Quinoa Salad","items":["Lunch Sides and Adds"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"ripple-chips","name":"ripple chips","category":"Starches & Grains","side":"Kitchen","roles":["crunch"],"flags":[],"tags":["salty","crunchy"],"station":"Cold","short":"Chips","items":["Ham and Cheese Melt","Pulled Pork","BLTE","Corned Beef","Caprese Stack","Garden Burger","Cheeseburger","Lunch Sides and Adds"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":8},{"id":"sweet-potato-chips","name":"sweet potato chips","category":"Starches & Grains","side":"Kitchen","roles":["crunch"],"flags":[],"tags":["sweet","crunchy"],"station":"Purchased","short":"Sweet Chips","items":["Breakfast Sides","Lunch Sides and Adds"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"multigrain-toast","name":"multigrain toast","category":"Breads & Carriers","side":"Kitchen","roles":["carrier"],"flags":["G"],"tags":["nutty","fiber"],"station":"Toaster","short":"Toast","items":["Fresh Harvest Omelet","Morning Belle Omelet","Chicken Bacon Ranch Omelet","Farmhand Omelet","Build Your Own Omelet","Meat Lovers Bowl","Shrimp and Chorizo Grits","Farmhand Hash","Garden Grain Bowl","Truffle Mushroom Hash","Steel Cut Oats Bowl","Breakfast #1","Avocado Toast","Gardener's Toast","Smoked Salmon Toast","Breakfast Sides"],"diet":{"V":true,"VE":true,"GF":false,"DF":true},"uses":16},{"id":"sourdough-toast","name":"sourdough toast","category":"Breads & Carriers","side":"Kitchen","roles":["carrier"],"flags":["G"],"tags":["tangy"],"station":"Toaster","short":"Sourdough","items":["Breakfast Sides"],"diet":{"V":true,"VE":true,"GF":false,"DF":true},"uses":1},{"id":"gluten-free-toast","name":"gluten free toast","category":"Breads & Carriers","side":"Kitchen","roles":["carrier"],"flags":[],"tags":["nutty"],"station":"Toaster","short":"GF Toast","items":["Breakfast Sides"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"griddled-herb-focaccia","name":"griddled herb focaccia","category":"Breads & Carriers","side":"Kitchen","roles":["carrier"],"flags":["G"],"tags":["herbal","savory"],"station":"Flat top","short":"Focaccia","items":["Morning Belle Benedict","Smoked Salmon Benedict","Gardener's Benedict","Caprese Stack"],"diet":{"V":true,"VE":true,"GF":false,"DF":true},"uses":4},{"id":"flour-tortilla","name":"flour tortilla","category":"Breads & Carriers","side":"Kitchen","roles":["carrier"],"flags":["G"],"tags":["savory"],"station":"Flat top","short":"Burrito","items":["Belle Wrap","Belle Breakfast Burrito","Chorizo Breakfast Burrito","Lunch Sides and Adds"],"diet":{"V":true,"VE":true,"GF":false,"DF":true},"uses":4},{"id":"artisan-bun","name":"artisan bun","category":"Breads & Carriers","side":"Kitchen","roles":["carrier"],"flags":["G"],"tags":["savory"],"station":"Flat top","short":"Bun","items":["Breakfast Burger","The Chicken and the Egg","Pulled Pork","Garden Burger","Cheeseburger"],"diet":{"V":true,"VE":true,"GF":false,"DF":true},"uses":5},{"id":"pretzel-bun","name":"pretzel bun","category":"Breads & Carriers","side":"Kitchen","roles":["carrier"],"flags":["G"],"tags":["salty"],"station":"Flat top","short":"Pretzel","items":["BLTE"],"diet":{"V":true,"VE":true,"GF":false,"DF":true},"uses":1},{"id":"split-top-roll","name":"split top roll","category":"Breads & Carriers","side":"Kitchen","roles":["carrier"],"flags":["G"],"tags":["savory"],"station":"Flat top","short":"Roll","items":["Ham and Cheese Melt","Corned Beef"],"diet":{"V":true,"VE":true,"GF":false,"DF":true},"uses":2},{"id":"everything-bagel","name":"everything bagel","category":"Breads & Carriers","side":"Kitchen","roles":["carrier"],"flags":["G"],"tags":["savory"],"station":"Toaster","short":"Bagel","items":["Farmers Bagel Stack","Breakfast Sides"],"diet":{"V":true,"VE":true,"GF":false,"DF":true},"uses":2},{"id":"multigrain-croissant","name":"multigrain croissant","category":"Breads & Carriers","side":"Kitchen","roles":["carrier"],"flags":["G","D"],"tags":["rich","nutty"],"station":"Toaster","short":"Croissant","items":["Smoked Salmon Croissant","Breakfast Sides"],"diet":{"V":true,"VE":false,"GF":false,"DF":false},"uses":2},{"id":"biscuit","name":"biscuit","category":"Breads & Carriers","side":"Kitchen","roles":["carrier"],"flags":["G","D"],"tags":["rich","comfort"],"station":"Oven","short":"Biscuit","items":["Breakfast Sides"],"diet":{"V":true,"VE":false,"GF":false,"DF":false},"uses":1},{"id":"belgian-waffle-bun","name":"belgian waffle bun","category":"Breads & Carriers","side":"Kitchen","roles":["carrier"],"flags":["G","D","E"],"tags":["sweet","comfort"],"station":"Waffle","short":"Waffle","items":["Waffle BLT"],"diet":{"V":true,"VE":false,"GF":false,"DF":false},"uses":1},{"id":"thick-cut-brioche","name":"thick cut brioche","category":"Griddle & Pastry Bases","side":"Kitchen","roles":["gbase"],"flags":["G","D","E"],"tags":["rich","sweet","comfort"],"station":"Griddle","short":"Brioche","items":["Banana Pudding French Toast","French Toast","Breakfast Sides"],"diet":{"V":true,"VE":false,"GF":false,"DF":false},"uses":3},{"id":"buttermilk-pancake-batter","name":"buttermilk pancake batter","category":"Griddle & Pastry Bases","side":"Kitchen","roles":["gbase"],"flags":["G","D","E"],"tags":["sweet","comfort"],"station":"Griddle","short":"Pancake","items":["Blueberry Pancakes","Chocolate Chip Pancakes","Breakfast #2","Buttermilk Pancakes"],"diet":{"V":true,"VE":false,"GF":false,"DF":false},"uses":4},{"id":"buckwheat-pancake-batter","name":"buckwheat pancake batter","category":"Griddle & Pastry Bases","side":"Kitchen","roles":["gbase"],"flags":["G","D","E"],"tags":["nutty","earthy"],"station":"Griddle","short":"Buckwheat","items":["Buckwheat Pancakes"],"diet":{"V":true,"VE":false,"GF":false,"DF":false},"uses":1},{"id":"belgian-waffle-batter","name":"belgian waffle batter","category":"Griddle & Pastry Bases","side":"Kitchen","roles":["gbase"],"flags":["G","D","E"],"tags":["sweet","comfort"],"station":"Waffle","short":"Waffle","items":["Breakfast #2","Belgian Waffle"],"diet":{"V":true,"VE":false,"GF":false,"DF":false},"uses":2},{"id":"doughnut-waffle-batter","name":"doughnut waffle batter","category":"Griddle & Pastry Bases","side":"Kitchen","roles":["gbase"],"flags":["G","D","E"],"tags":["sweet","playful"],"station":"Waffle","short":"Doughnut Waffle","items":["Doughnut Waffle"],"diet":{"V":true,"VE":false,"GF":false,"DF":false},"uses":1},{"id":"cinnamon-rolls","name":"cinnamon rolls","category":"Griddle & Pastry Bases","side":"Kitchen","roles":["gbase"],"flags":["G","D"],"tags":["sweet","warm spice","comfort"],"station":"Oven","short":"Cinnamon Roll","items":["Maple Glazed Cinnamon Roll","Cinnamon Roll French Toast","Breakfast Sides"],"diet":{"V":true,"VE":false,"GF":false,"DF":false},"uses":3},{"id":"butter-danish","name":"butter danish","category":"Griddle & Pastry Bases","side":"Kitchen","roles":["gbase"],"flags":["G","D"],"tags":["rich","sweet"],"station":"Oven","short":"Danish","items":["Butter Danish Bites"],"diet":{"V":true,"VE":false,"GF":false,"DF":false},"uses":1},{"id":"doughnut-bites","name":"doughnut bites","category":"Griddle & Pastry Bases","side":"Kitchen","roles":["gbase"],"flags":["G","D","E"],"tags":["sweet","playful"],"station":"Pastry","short":"Doughnut","items":["Chit Chats"],"diet":{"V":true,"VE":false,"GF":false,"DF":false},"uses":1},{"id":"acai-vegan-berry-yogurt","name":"acai vegan berry yogurt","category":"Griddle & Pastry Bases","side":"Kitchen","roles":["gbase"],"flags":[],"tags":["tart","fruity","creamy"],"station":"Cold","short":"Acai","items":["Acai Berry Bowl"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"hollandaise","name":"hollandaise","category":"Sauces & Spreads","side":"Kitchen","roles":["sauce"],"flags":["D","E"],"tags":["rich","tangy"],"station":"Saute","short":"Hollandaise","items":["Morning Belle Benedict","Smoked Salmon Benedict","Gardener's Benedict"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":3},{"id":"peppercorn-gravy","name":"peppercorn gravy","category":"Sauces & Spreads","side":"Kitchen","roles":["sauce"],"flags":["D","G"],"tags":["rich","savory","comfort","peppery"],"station":"Saute","short":"Gravy","items":["Farmhand Omelet","Farmhand Hash","Breakfast Sides"],"diet":{"V":true,"VE":false,"GF":false,"DF":false},"uses":3},{"id":"smoky-sriracha-sour-cream","name":"smoky sriracha sour cream","category":"Sauces & Spreads","side":"Kitchen","roles":["sauce"],"flags":["D"],"tags":["smoky","spicy","creamy"],"station":"Cold","short":"Sriracha","items":["Morning Belle Omelet","Meat Lovers Bowl","Chorizo Breakfast Burrito"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":3},{"id":"buttermilk-ranch","name":"buttermilk ranch","category":"Sauces & Spreads","side":"Kitchen","roles":["sauce","dressing"],"flags":["D"],"tags":["tangy","herbal","creamy"],"station":"Cold","short":"Ranch","items":["Chicken Bacon Ranch Omelet"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":1},{"id":"chipotle-ranch","name":"chipotle ranch","category":"Sauces & Spreads","side":"Kitchen","roles":["sauce","dressing"],"flags":["D"],"tags":["smoky","spicy","creamy"],"station":"Cold","short":"Chipotle","items":["Fiesta Harvest"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":1},{"id":"basil-pesto","name":"basil pesto","category":"Sauces & Spreads","side":"Kitchen","roles":["sauce","spread"],"flags":["D"],"tags":["herbal","bright"],"station":"Cold","short":"Pesto","items":["Gardener's Benedict","Avocado Toast","Caprese Stack"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":3},{"id":"creamy-pesto","name":"creamy pesto","category":"Sauces & Spreads","side":"Kitchen","roles":["sauce","spread"],"flags":["D"],"tags":["herbal","creamy"],"station":"Cold","short":"Pesto","items":["Belle Wrap","Garden Burger"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":2},{"id":"caper-dill-schmear","name":"caper dill schmear","category":"Sauces & Spreads","side":"Kitchen","roles":["spread"],"flags":["D"],"tags":["tangy","herbal","briny"],"station":"Cold","short":"Caper Dill","items":["Smoked Salmon Benedict","Smoked Salmon Toast","Smoked Salmon Croissant"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":3},{"id":"brown-mustard-aioli","name":"brown mustard aioli","category":"Sauces & Spreads","side":"Kitchen","roles":["sauce"],"flags":["E"],"tags":["tangy","spicy"],"station":"Cold","short":"Mustard","items":["Ham and Cheese Melt","Farmers Bagel Stack","Corned Beef"],"diet":{"V":true,"VE":false,"GF":true,"DF":true},"uses":3},{"id":"sweet-chili-aioli","name":"sweet chili aioli","category":"Sauces & Spreads","side":"Kitchen","roles":["sauce"],"flags":["E"],"tags":["sweet","spicy","swicy"],"station":"Cold","short":"Sweet Chili","items":["Waffle BLT","Belle Breakfast Burrito","BLTE"],"diet":{"V":true,"VE":false,"GF":true,"DF":true},"uses":3},{"id":"bacon-pepper-jam-aioli","name":"bacon pepper jam aioli","category":"Sauces & Spreads","side":"Kitchen","roles":["sauce"],"flags":["M","E"],"tags":["smoky","sweet","spicy","swicy"],"station":"Cold","short":"Bacon Jam","items":["Breakfast Burger","The Chicken and the Egg"],"diet":{"V":false,"VE":false,"GF":true,"DF":true},"uses":2},{"id":"house-burger-sauce","name":"house burger sauce","category":"Sauces & Spreads","side":"Kitchen","roles":["sauce"],"flags":["E"],"tags":["tangy","savory"],"station":"Cold","short":"Burger Sauce","items":["Cheeseburger"],"diet":{"V":true,"VE":false,"GF":true,"DF":true},"uses":1},{"id":"bourbon-glaze","name":"bourbon glaze","category":"Sauces & Spreads","side":"Kitchen","roles":["sauce"],"flags":[],"tags":["smoky","sweet"],"station":"Saute","short":"Bourbon","items":["Belle Breakfast Burrito"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"smoky-bourbon-barbecue-sauce","name":"smoky bourbon barbecue sauce","category":"Sauces & Spreads","side":"Kitchen","roles":["sauce"],"flags":[],"tags":["smoky","sweet","tangy"],"station":"Saute","short":"Bourbon BBQ","items":["Pulled Pork"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"balsamic-glaze","name":"balsamic glaze","category":"Sauces & Spreads","side":"Kitchen","roles":["sauce","finish"],"flags":[],"tags":["tangy","sweet"],"station":"Cold","short":"Balsamic","items":["Avocado Toast","Caprese Stack"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"balsamic-vinaigrette","name":"balsamic vinaigrette","category":"Sauces & Spreads","side":"Kitchen","roles":["dressing"],"flags":[],"tags":["tangy","bright"],"station":"Cold","short":"Balsamic","items":["Berry Bliss"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"caesar-dressing","name":"caesar dressing","category":"Sauces & Spreads","side":"Kitchen","roles":["dressing"],"flags":["D","E"],"tags":["savory","tangy","creamy"],"station":"Cold","short":"Caesar","items":["Belle's Caesar"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":1},{"id":"sunflower-seed-butter","name":"sunflower seed butter","category":"Sauces & Spreads","side":"Kitchen","roles":["spread"],"flags":[],"tags":["nutty","rich"],"station":"Cold","short":"Sunbutter","items":["Steel Cut Oats Bowl","Buckwheat Pancakes"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"raspberry-jam","name":"raspberry jam","category":"Sauces & Spreads","side":"Kitchen","roles":["spread","sweet"],"flags":[],"tags":["sweet","tart","fruity","dessert"],"station":"Cold","short":"Raspberry","items":["Doughnut Waffle"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"banana-pudding","name":"banana pudding","category":"Sweet Toppings","side":"Kitchen","roles":["sweet"],"flags":["D","E"],"tags":["sweet","creamy","comfort"],"station":"Cold","short":"Banana Pudding","items":["Banana Pudding French Toast"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":1},{"id":"vanilla-glaze","name":"vanilla glaze","category":"Sweet Toppings","side":"Kitchen","roles":["sweet"],"flags":["D"],"tags":["sweet"],"station":"Pastry","short":"Vanilla","items":["Doughnut Waffle","Chit Chats"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":2},{"id":"maple-glaze","name":"maple glaze","category":"Sweet Toppings","side":"Kitchen","roles":["sweet"],"flags":["D"],"tags":["sweet","warm spice"],"station":"Pastry","short":"Maple","items":["Maple Glazed Cinnamon Roll","Cinnamon Roll French Toast"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":2},{"id":"lemon-glaze","name":"lemon glaze","category":"Sweet Toppings","side":"Kitchen","roles":["sweet"],"flags":[],"tags":["bright","sweet"],"station":"Pastry","short":"Lemon","items":["Butter Danish Bites"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"chocolate-sauce","name":"chocolate sauce","category":"Sweet Toppings","side":"Kitchen","roles":["sweet","flavor"],"flags":["D"],"tags":["sweet","rich"],"station":"Line","short":"Chocolate","items":["Chocolate Chip Pancakes","Spiked Cold Brew"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":2},{"id":"caramel-sauce","name":"caramel sauce","category":"Sweet Toppings","side":"Kitchen","roles":["sweet","flavor"],"flags":["D"],"tags":["sweet","rich"],"station":"Bar","short":"Caramel","items":["Spiked Cold Brew"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":1},{"id":"chocolate-chips","name":"chocolate chips","category":"Sweet Toppings","side":"Kitchen","roles":["sweet"],"flags":["D"],"tags":["sweet","rich"],"station":"Griddle","short":"Chocolate Chip","items":["Chocolate Chip Pancakes"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":1},{"id":"maple-syrup","name":"maple syrup","category":"Sweet Toppings","side":"Kitchen","roles":["sweet"],"flags":[],"tags":["sweet","comfort"],"station":"Line","short":"Maple","items":["Cinnamon Roll French Toast","Banana Pudding French Toast","Blueberry Pancakes","Chocolate Chip Pancakes","Buckwheat Pancakes","Breakfast #2","Belgian Waffle","French Toast","Buttermilk Pancakes"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":9},{"id":"light-amber-honey","name":"light amber honey","category":"Sweet Toppings","side":"Kitchen","roles":["sweet","flavor"],"flags":["H"],"tags":["sweet","floral"],"station":"Cold","short":"Honey","items":["Parfait Bowl","Steel Cut Oats Bowl"],"diet":{"V":true,"VE":false,"GF":true,"DF":true},"uses":2},{"id":"powdered-sugar","name":"powdered sugar","category":"Sweet Toppings","side":"Kitchen","roles":["finish"],"flags":[],"tags":["sweet"],"station":"Line","short":"Powdered Sugar","items":["Doughnut Waffle","Chit Chats","Butter Danish Bites","Cinnamon Roll French Toast","Banana Pudding French Toast","Blueberry Pancakes","Chocolate Chip Pancakes","Belgian Waffle","French Toast","Buttermilk Pancakes"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":10},{"id":"cinnamon-maple-sugar","name":"cinnamon maple sugar","category":"Sweet Toppings","side":"Kitchen","roles":["finish","rim"],"flags":[],"tags":["sweet","warm spice"],"station":"Line","short":"Cinnamon Maple","items":["Chit Chats","Spiked Cold Brew"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"morning-belle-sprinkles","name":"Morning Belle sprinkles","category":"Sweet Toppings","side":"Kitchen","roles":["finish"],"flags":[],"tags":["sweet","playful"],"station":"Line","short":"Sprinkle","items":["Chit Chats"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"candied-pecans","name":"candied pecans","category":"Crunch & Seasoning","side":"Kitchen","roles":["crunch"],"flags":["N"],"tags":["sweet","nutty","crunchy","dessert"],"station":"Cold","short":"Pecan","items":["Acai Berry Bowl","Cinnamon Roll French Toast","Buckwheat Pancakes","Berry Bliss"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":4},{"id":"toasted-almond-granola","name":"toasted almond granola","category":"Crunch & Seasoning","side":"Kitchen","roles":["crunch"],"flags":["N"],"tags":["sweet","nutty","crunchy","dessert"],"station":"Cold","short":"Granola","items":["Parfait Bowl","Steel Cut Oats Bowl","Breakfast Sides"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":3},{"id":"shredded-coconut","name":"shredded coconut","category":"Crunch & Seasoning","side":"Kitchen","roles":["crunch","garnish"],"flags":[],"tags":["tropical","sweet","dessert"],"station":"Cold","short":"Coconut","items":["Acai Berry Bowl"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"chia-seeds","name":"chia seeds","category":"Crunch & Seasoning","side":"Kitchen","roles":["garnish"],"flags":[],"tags":["nutty","fiber"],"station":"Cold","short":"Chia","items":["Acai Berry Bowl"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"crispy-onions","name":"crispy onions","category":"Crunch & Seasoning","side":"Kitchen","roles":["crunch"],"flags":["G"],"tags":["crunchy","savory"],"station":"Purchased","short":"Crispy Onion","items":["Breakfast Burger","The Chicken and the Egg","Pulled Pork","Garden Burger","Fiesta Harvest"],"diet":{"V":true,"VE":true,"GF":false,"DF":true},"uses":5},{"id":"focaccia-croutons","name":"focaccia croutons","category":"Crunch & Seasoning","side":"Kitchen","roles":["crunch"],"flags":["G"],"tags":["crunchy","herbal"],"station":"Oven","short":"Crouton","items":["Belle's Caesar"],"diet":{"V":true,"VE":true,"GF":false,"DF":true},"uses":1},{"id":"smoked-paprika","name":"smoked paprika","category":"Crunch & Seasoning","side":"Kitchen","roles":["seasoning"],"flags":[],"tags":["smoky"],"station":"Line","short":"Paprika","items":["Morning Belle Benedict","Farmhand Omelet"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"everything-bagel-seasoning","name":"everything bagel seasoning","category":"Crunch & Seasoning","side":"Kitchen","roles":["seasoning","crunch"],"flags":[],"tags":["savory","crunchy"],"station":"Line","short":"Everything","items":["Smoked Salmon Benedict"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"sea-salt","name":"sea salt","category":"Crunch & Seasoning","side":"Kitchen","roles":["seasoning"],"flags":[],"tags":["salty"],"station":"Line","short":"Sea Salt","items":["Caprese Stack"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"white-truffle-oil","name":"white truffle oil","category":"Crunch & Seasoning","side":"Kitchen","roles":["finish","seasoning"],"flags":[],"tags":["earthy","rich"],"station":"Line","short":"Truffle","items":["Truffle Mushroom Hash","Gardener's Toast"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"champagne","name":"champagne","category":"Spirits & Beer","side":"Bar","roles":["bubbles","spirit"],"flags":["A"],"tags":["bright","bubbly"],"station":"Bar","short":"Bubbly","items":["Belle Mimosa","Lemon Tree","Morning Spritz"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":3},{"id":"non-alcoholic-champagne","name":"non alcoholic champagne","category":"Juices & Mixers","side":"Bar","roles":["bubbles"],"flags":[],"tags":["bright","bubbly"],"station":"Bar","short":"Zero Proof","items":["Bloom and Bubbles Zero"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"soju","name":"soju","category":"Spirits & Beer","side":"Bar","roles":["spirit"],"flags":["A"],"tags":["clean"],"station":"Bar","short":"Soju","items":["Good Morning Margarita","Sunrise Mule"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"titos-vodka","name":"Tito's vodka","category":"Spirits & Beer","side":"Bar","roles":["spirit"],"flags":["A"],"tags":["clean"],"station":"Bar","short":"Vodka","items":["Make Your Own Bloody","Lemon Tree","Sunrise Mule"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":3},{"id":"hendricks-gin","name":"Hendrick's gin","category":"Spirits & Beer","side":"Bar","roles":["spirit"],"flags":["A"],"tags":["herbal","floral"],"station":"Bar","short":"Gin","items":["Make Your Own Bloody","Morning Spritz"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"makers-mark-bourbon","name":"Maker's Mark bourbon","category":"Spirits & Beer","side":"Bar","roles":["spirit"],"flags":["A"],"tags":["warm spice","sweet"],"station":"Bar","short":"Bourbon","items":["Make Your Own Bloody"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"lunazul-tequila","name":"Lunazul tequila","category":"Spirits & Beer","side":"Bar","roles":["spirit"],"flags":["A"],"tags":["earthy","bright"],"station":"Bar","short":"Tequila","items":["Make Your Own Bloody","Good Morning Margarita"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"kahlua","name":"Kahlua","category":"Spirits & Beer","side":"Bar","roles":["spirit","flavor"],"flags":["A"],"tags":["roasty","sweet"],"station":"Bar","short":"Kahlua","items":["Spiked Cold Brew"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"licor-43","name":"Licor 43","category":"Spirits & Beer","side":"Bar","roles":["spirit","flavor"],"flags":["A"],"tags":["sweet","warm spice"],"station":"Bar","short":"Licor 43","items":["Wake Up Call","Spiked Cold Brew"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"baileys","name":"Baileys","category":"Spirits & Beer","side":"Bar","roles":["spirit","flavor"],"flags":["A","D"],"tags":["creamy","sweet"],"station":"Bar","short":"Baileys","items":["Spiked Cold Brew"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":1},{"id":"white-chocolate-liqueur","name":"white chocolate liqueur","category":"Spirits & Beer","side":"Bar","roles":["spirit","flavor"],"flags":["A","D"],"tags":["sweet","creamy"],"station":"Bar","short":"White Chocolate","items":["Spiked Cold Brew"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":1},{"id":"founders-solid-gold-lager","name":"Founders Solid Gold lager","category":"Spirits & Beer","side":"Bar","roles":["spirit","mixer"],"flags":["A","G"],"tags":["clean","bubbly"],"station":"Bar","short":"Lager","items":["Make Your Own Bloody","Brunch Beers and Beermosa"],"diet":{"V":true,"VE":true,"GF":false,"DF":true},"uses":2},{"id":"founders-breakfast-stout","name":"Founders Breakfast Stout","category":"Spirits & Beer","side":"Bar","roles":["spirit"],"flags":["A","G"],"tags":["roasty","rich"],"station":"Bar","short":"Stout","items":["Brunch Beers and Beermosa"],"diet":{"V":true,"VE":true,"GF":false,"DF":true},"uses":1},{"id":"founders-rubaeus","name":"Founders Rubaeus","category":"Spirits & Beer","side":"Bar","roles":["spirit"],"flags":["A","G"],"tags":["fruity","tart"],"station":"Bar","short":"Rubaeus","items":["Brunch Beers and Beermosa"],"diet":{"V":true,"VE":true,"GF":false,"DF":true},"uses":1},{"id":"mcclures-bloody-mary-mix","name":"McClure's bloody mary mix","category":"Juices & Mixers","side":"Bar","roles":["mixer"],"flags":[],"tags":["savory","spicy","tangy"],"station":"Bar","short":"Bloody","items":["Make Your Own Bloody"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"margarita-mix","name":"margarita mix","category":"Juices & Mixers","side":"Bar","roles":["mixer"],"flags":[],"tags":["bright","tart"],"station":"Bar","short":"Margarita","items":["Good Morning Margarita"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"ginger-beer","name":"ginger beer","category":"Juices & Mixers","side":"Bar","roles":["mixer"],"flags":[],"tags":["spicy","bubbly"],"station":"Bar","short":"Ginger","items":["Sunrise Mule"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"lemon-lime-splash","name":"lemon lime splash","category":"Juices & Mixers","side":"Bar","roles":["mixer"],"flags":[],"tags":["bright","bubbly"],"station":"Bar","short":"Splash","items":["Golden Glow Up"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"lemonade","name":"lemonade","category":"Juices & Mixers","side":"Bar","roles":["dbase","mixer"],"flags":[],"tags":["bright","sweet"],"station":"Bar","short":"Lemonade","items":["Lavender Lift","Brunch Blush","Morning Reset","Golden Glow Up","Belle Refresher"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":5},{"id":"coconut-water","name":"coconut water","category":"Juices & Mixers","side":"Bar","roles":["dbase","mixer"],"flags":[],"tags":["tropical","fresh"],"station":"Bar","short":"Coconut","items":["Morning Reset","Belle Refresher","Juices and Milk"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":3},{"id":"lemon-juice","name":"lemon juice","category":"Juices & Mixers","side":"Bar","roles":["juice"],"flags":[],"tags":["bright","tart"],"station":"Bar","short":"Lemon","items":["Lemon Tree"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"lime-juice","name":"lime juice","category":"Juices & Mixers","side":"Bar","roles":["juice"],"flags":[],"tags":["bright","tart"],"station":"Bar","short":"Lime","items":["Morning Spritz","Sunrise Mule","Lavender Lift"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":3},{"id":"natalies-orange-juice","name":"Natalie's orange juice","category":"Juices & Mixers","side":"Bar","roles":["juice","dbase"],"flags":[],"tags":["bright","sweet"],"station":"Bar","short":"Orange","items":["Belle Mimosa","Bloom and Bubbles Zero","Brunch Beers and Beermosa","Juices and Milk"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":4},{"id":"natalies-blood-orange-juice","name":"Natalie's blood orange juice","category":"Juices & Mixers","side":"Bar","roles":["juice"],"flags":[],"tags":["bright","tart"],"station":"Bar","short":"Blood Orange","items":["Belle Mimosa","Brunch Blush","Juices and Milk"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":3},{"id":"grapefruit-juice","name":"grapefruit juice","category":"Juices & Mixers","side":"Bar","roles":["juice"],"flags":[],"tags":["tart","bitter"],"station":"Bar","short":"Grapefruit","items":["Belle Mimosa","Brunch Blush","Juices and Milk"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":3},{"id":"cranberry-juice","name":"cranberry juice","category":"Juices & Mixers","side":"Bar","roles":["juice"],"flags":[],"tags":["tart"],"station":"Bar","short":"Cranberry","items":["Belle Mimosa","Juices and Milk"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"apple-juice","name":"apple juice","category":"Juices & Mixers","side":"Bar","roles":["juice"],"flags":[],"tags":["sweet"],"station":"Bar","short":"Apple","items":["Juices and Milk"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"natalies-carrot-ginger-turmeric-apple-juice","name":"Natalie's carrot ginger turmeric apple juice","category":"Juices & Mixers","side":"Bar","roles":["juice"],"flags":[],"tags":["earthy","spicy","warm spice"],"station":"Bar","short":"Golden","items":["Golden Glow Up","Sunrise Boosts"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"natalies-pineapple-cucumber-kale-zinc-juice","name":"Natalie's pineapple cucumber kale zinc juice","category":"Juices & Mixers","side":"Bar","roles":["juice"],"flags":[],"tags":["fresh","tropical","green"],"station":"Bar","short":"Green","items":["Morning Reset","Sunrise Boosts"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"strawberry-puree","name":"strawberry puree","category":"Syrups & Flavors","side":"Bar","roles":["flavor"],"flags":[],"tags":["fruity","sweet"],"station":"Bar","short":"Strawberry","items":["Belle Mimosa","Belle Refresher"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"raspberry-puree","name":"raspberry puree","category":"Syrups & Flavors","side":"Bar","roles":["flavor","garnish"],"flags":[],"tags":["fruity","tart"],"station":"Bar","short":"Raspberry","items":["Belle Mimosa","Morning Spritz","Spiked Cold Brew","Belle Refresher"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":4},{"id":"mango-puree","name":"mango puree","category":"Syrups & Flavors","side":"Bar","roles":["flavor"],"flags":[],"tags":["tropical","fruity"],"station":"Bar","short":"Mango","items":["Belle Mimosa","Belle Refresher"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"lavender-syrup","name":"lavender syrup","category":"Syrups & Flavors","side":"Bar","roles":["flavor"],"flags":[],"tags":["floral"],"station":"Bar","short":"Lavender","items":["Iced Lattes and Chai","Lavender Lift","Belle Refresher"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":3},{"id":"butterfly-pea-flower","name":"butterfly pea flower","category":"Syrups & Flavors","side":"Bar","roles":["flavor"],"flags":[],"tags":["floral","playful"],"station":"Bar","short":"Butterfly Pea","items":["Lavender Lift"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"simple-syrup","name":"simple syrup","category":"Syrups & Flavors","side":"Bar","roles":["flavor"],"flags":[],"tags":["sweet"],"station":"Bar","short":"Simple","items":["Lemon Tree"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"vanilla-syrup","name":"vanilla syrup","category":"Syrups & Flavors","side":"Bar","roles":["flavor"],"flags":[],"tags":["sweet"],"station":"Bar","short":"Vanilla","items":["Iced Lattes and Chai"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"caramel-syrup","name":"caramel syrup","category":"Syrups & Flavors","side":"Bar","roles":["flavor"],"flags":[],"tags":["sweet","rich"],"station":"Bar","short":"Caramel","items":["Iced Lattes and Chai"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"swiss-mocha-syrup","name":"swiss mocha syrup","category":"Syrups & Flavors","side":"Bar","roles":["flavor"],"flags":[],"tags":["sweet","rich"],"station":"Bar","short":"Mocha","items":["Iced Lattes and Chai"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"hazelnut-syrup","name":"hazelnut syrup","category":"Syrups & Flavors","side":"Bar","roles":["flavor"],"flags":[],"tags":["nutty","sweet"],"station":"Bar","short":"Hazelnut","items":["Iced Lattes and Chai"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"pistachio-syrup","name":"pistachio syrup","category":"Syrups & Flavors","side":"Bar","roles":["flavor"],"flags":[],"tags":["nutty","sweet"],"station":"Bar","short":"Pistachio","items":["Iced Lattes and Chai"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"natural-caffeine-spark","name":"natural caffeine spark","category":"Syrups & Flavors","side":"Bar","roles":["finish"],"flags":[],"tags":["energy"],"station":"Bar","short":"Spark","items":["Belle Refresher"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"salt-rim","name":"salt rim","category":"Syrups & Flavors","side":"Bar","roles":["rim"],"flags":[],"tags":["salty"],"station":"Bar","short":"Salt","items":["Good Morning Margarita","Brunch Blush"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"sugar-rim","name":"sugar rim","category":"Syrups & Flavors","side":"Bar","roles":["rim"],"flags":[],"tags":["sweet"],"station":"Bar","short":"Sugar","items":["Good Morning Margarita"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"espresso","name":"espresso","category":"Coffee, Tea & Milk","side":"Bar","roles":["coffee"],"flags":[],"tags":["roasty","bitter"],"station":"Bar","short":"Espresso","items":["Wake Up Call","Iced Lattes and Chai"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"cold-brew","name":"cold brew","category":"Coffee, Tea & Milk","side":"Bar","roles":["coffee"],"flags":[],"tags":["roasty"],"station":"Bar","short":"Cold Brew","items":["Spiked Cold Brew","Hot Coffee, Tea and Cocoa"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"schuil-drip-coffee","name":"Schuil drip coffee","category":"Coffee, Tea & Milk","side":"Bar","roles":["coffee"],"flags":[],"tags":["roasty"],"station":"Bar","short":"Coffee","items":["Hot Coffee, Tea and Cocoa"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"chai-concentrate","name":"chai concentrate","category":"Coffee, Tea & Milk","side":"Bar","roles":["coffee"],"flags":[],"tags":["warm spice","sweet"],"station":"Bar","short":"Chai","items":["Iced Lattes and Chai"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"hot-tea-selection","name":"hot tea selection","category":"Coffee, Tea & Milk","side":"Bar","roles":["coffee"],"flags":[],"tags":["herbal"],"station":"Bar","short":"Tea","items":["Hot Coffee, Tea and Cocoa"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"iced-tea","name":"iced tea","category":"Coffee, Tea & Milk","side":"Bar","roles":["dbase"],"flags":[],"tags":["fresh"],"station":"Bar","short":"Iced Tea","items":["Hot Coffee, Tea and Cocoa"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":1},{"id":"hot-chocolate","name":"hot chocolate","category":"Coffee, Tea & Milk","side":"Bar","roles":["coffee"],"flags":["D"],"tags":["sweet","comfort"],"station":"Bar","short":"Cocoa","items":["Hot Coffee, Tea and Cocoa"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":1},{"id":"cold-foam","name":"cold foam","category":"Coffee, Tea & Milk","side":"Bar","roles":["topping"],"flags":["D"],"tags":["creamy","sweet"],"station":"Bar","short":"Cold Foam","items":["Iced Lattes and Chai"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":1},{"id":"2-percent-milk","name":"2% milk","category":"Coffee, Tea & Milk","side":"Bar","roles":["milk"],"flags":["D"],"tags":["creamy"],"station":"Bar","short":"Milk","items":["Iced Lattes and Chai","Juices and Milk"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":2},{"id":"oat-milk","name":"oat milk","category":"Coffee, Tea & Milk","side":"Bar","roles":["milk"],"flags":[],"tags":["creamy","nutty"],"station":"Bar","short":"Oat","items":["Iced Lattes and Chai","Juices and Milk"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"soy-milk","name":"soy milk","category":"Coffee, Tea & Milk","side":"Bar","roles":["milk"],"flags":[],"tags":["creamy"],"station":"Bar","short":"Soy","items":["Iced Lattes and Chai","Juices and Milk"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"almond-milk","name":"almond milk","category":"Coffee, Tea & Milk","side":"Bar","roles":["milk"],"flags":["N"],"tags":["nutty"],"station":"Bar","short":"Almond","items":["Iced Lattes and Chai","Juices and Milk"],"diet":{"V":true,"VE":true,"GF":true,"DF":true},"uses":2},{"id":"chocolate-milk","name":"chocolate milk","category":"Coffee, Tea & Milk","side":"Bar","roles":["milk"],"flags":["D"],"tags":["sweet"],"station":"Bar","short":"Chocolate Milk","items":["Juices and Milk"],"diet":{"V":true,"VE":false,"GF":true,"DF":false},"uses":1}],"items":[{"name":"Doughnut Waffle","section":"Pastries","ingredients":["doughnut-waffle-batter","vanilla-glaze","raspberry-jam","blueberries","fresh-mint","powdered-sugar"]},{"name":"Maple Glazed Cinnamon Roll","section":"Pastries","ingredients":["cinnamon-rolls","maple-glaze"]},{"name":"Chit Chats","section":"Pastries","ingredients":["doughnut-bites","cinnamon-maple-sugar","vanilla-glaze","morning-belle-sprinkles","powdered-sugar"]},{"name":"Butter Danish Bites","section":"Pastries","ingredients":["butter-danish","vanilla-whipped-greek-yogurt","lemon-glaze","strawberries","kiwi","fresh-mint","powdered-sugar"]},{"name":"Morning Belle Benedict","section":"Bennies","ingredients":["griddled-herb-focaccia","center-cut-ham","cage-free-eggs","hollandaise","smoked-paprika","scallions","spring-mix","cherry-tomatoes"]},{"name":"Smoked Salmon Benedict","section":"Bennies","ingredients":["griddled-herb-focaccia","caper-dill-schmear","avocado","cold-smoked-atlantic-salmon","cage-free-eggs","hollandaise","everything-bagel-seasoning","spring-mix","cherry-tomatoes"]},{"name":"Gardener's Benedict","section":"Bennies","ingredients":["griddled-herb-focaccia","baby-spinach","roasted-artichoke-hearts","cage-free-eggs","hollandaise","sun-dried-tomatoes","basil-pesto","spring-mix","cherry-tomatoes"]},{"name":"Fresh Harvest Omelet","section":"Omelets","ingredients":["cage-free-eggs","roasted-red-peppers","mushrooms","baby-spinach","caramelized-onions","herbed-goat-cheese-fondue","multigrain-toast","whipped-butter"]},{"name":"Morning Belle Omelet","section":"Omelets","ingredients":["cage-free-eggs","sausage-patty","mushrooms","roasted-red-peppers","cheddar","smoky-sriracha-sour-cream","scallions","multigrain-toast","whipped-butter"]},{"name":"Chicken Bacon Ranch Omelet","section":"Omelets","ingredients":["cage-free-eggs","chopped-chicken","hardwood-smoked-bacon","baby-spinach","sun-dried-tomatoes","provolone","buttermilk-ranch","scallions","multigrain-toast","whipped-butter"]},{"name":"Farmhand Omelet","section":"Omelets","ingredients":["cage-free-eggs","shredded-corned-beef","signature-potatoes","caramelized-onions","poblano-peppers","pepper-jack","peppercorn-gravy","smoked-paprika","multigrain-toast","whipped-butter"]},{"name":"Build Your Own Omelet","section":"Omelets","ingredients":["cage-free-eggs","egg-whites","multigrain-toast","whipped-butter"]},{"name":"Meat Lovers Bowl","section":"Bowls","ingredients":["hardwood-smoked-bacon","center-cut-ham","sausage-patty","signature-potatoes","cheddar","pepper-jack","smoky-sriracha-sour-cream","cage-free-eggs","multigrain-toast"]},{"name":"Shrimp and Chorizo Grits","section":"Bowls","ingredients":["cheddar-cheese-grits","cajun-shrimp","roasted-corn","local-chorizo","poblano-peppers","scallions","cage-free-eggs","multigrain-toast"]},{"name":"Farmhand Hash","section":"Bowls","ingredients":["shredded-corned-beef","signature-potatoes","caramelized-onions","roasted-red-peppers","pepper-jack","peppercorn-gravy","scallions","cage-free-eggs","multigrain-toast"]},{"name":"Garden Grain Bowl","section":"Bowls","ingredients":["tri-colored-quinoa","sriracha-honey-glazed-sweet-potatoes","caramelized-onions","mushrooms","avocado","cherry-tomatoes","cage-free-eggs","multigrain-toast"]},{"name":"Truffle Mushroom Hash","section":"Bowls","ingredients":["mushrooms","signature-potatoes","caramelized-onions","baby-spinach","goat-cheese","white-truffle-oil","cherry-tomatoes","cage-free-eggs","multigrain-toast"]},{"name":"Acai Berry Bowl","section":"Superfood Bowls","ingredients":["acai-vegan-berry-yogurt","banana","blueberries","strawberries","kiwi","candied-pecans","shredded-coconut","chia-seeds","fresh-mint"]},{"name":"Parfait Bowl","section":"Superfood Bowls","ingredients":["vanilla-whipped-greek-yogurt","toasted-almond-granola","fresh-berries","light-amber-honey","fresh-mint"]},{"name":"Steel Cut Oats Bowl","section":"Superfood Bowls","ingredients":["steel-cut-oats","vanilla-whipped-greek-yogurt","toasted-almond-granola","banana","blueberries","sunflower-seed-butter","multigrain-toast","light-amber-honey"]},{"name":"Cinnamon Roll French Toast","section":"Griddle","ingredients":["cinnamon-rolls","fresh-berries","candied-pecans","maple-glaze","powdered-sugar","maple-syrup"]},{"name":"Banana Pudding French Toast","section":"Griddle","ingredients":["thick-cut-brioche","banana-pudding","banana","strawberries","powdered-sugar","fresh-mint","maple-syrup"]},{"name":"Blueberry Pancakes","section":"Griddle","ingredients":["buttermilk-pancake-batter","blueberries","whipped-butter","powdered-sugar","maple-syrup"]},{"name":"Chocolate Chip Pancakes","section":"Griddle","ingredients":["buttermilk-pancake-batter","chocolate-chips","whipped-cream","chocolate-sauce","powdered-sugar","maple-syrup"]},{"name":"Buckwheat Pancakes","section":"Griddle","ingredients":["buckwheat-pancake-batter","candied-pecans","sunflower-seed-butter","banana","strawberries","fresh-mint","maple-syrup"]},{"name":"Breakfast #1","section":"Classics","ingredients":["cage-free-eggs","signature-potatoes","hardwood-smoked-bacon","sausage-patty","multigrain-toast","whipped-butter"]},{"name":"Breakfast #2","section":"Classics","ingredients":["cage-free-eggs","hardwood-smoked-bacon","sausage-patty","belgian-waffle-batter","buttermilk-pancake-batter","maple-syrup"]},{"name":"Belgian Waffle","section":"Classics","ingredients":["belgian-waffle-batter","fresh-berries","powdered-sugar","whipped-cream","whipped-butter","maple-syrup"]},{"name":"French Toast","section":"Classics","ingredients":["thick-cut-brioche","whipped-butter","powdered-sugar","whipped-cream","maple-syrup"]},{"name":"Buttermilk Pancakes","section":"Classics","ingredients":["buttermilk-pancake-batter","whipped-butter","powdered-sugar","maple-syrup"]},{"name":"Ham and Cheese Melt","section":"Classics","ingredients":["center-cut-ham","cheddar","provolone","brown-mustard-aioli","split-top-roll","ripple-chips"]},{"name":"Belle Wrap","section":"Classics","ingredients":["chopped-chicken","avocado","sliced-tomato","pickled-red-onions","pepper-jack","hardwood-smoked-bacon","creamy-pesto","flour-tortilla"]},{"name":"Avocado Toast","section":"Toasts","ingredients":["multigrain-toast","avocado","cherry-tomatoes","basil-pesto","balsamic-glaze","cage-free-eggs"]},{"name":"Gardener's Toast","section":"Toasts","ingredients":["multigrain-toast","avocado","roasted-red-peppers","roasted-artichoke-hearts","mushrooms","herbed-goat-cheese-fondue","white-truffle-oil","scallions","cage-free-eggs"]},{"name":"Smoked Salmon Toast","section":"Toasts","ingredients":["multigrain-toast","caper-dill-schmear","baby-spinach","pickled-red-onions","cold-smoked-atlantic-salmon","cage-free-eggs"]},{"name":"Waffle BLT","section":"Wrapped and Stacked","ingredients":["hardwood-smoked-bacon","sliced-tomato","baby-spinach","sweet-chili-aioli","belgian-waffle-bun"]},{"name":"Breakfast Burger","section":"Wrapped and Stacked","ingredients":["four-ounce-beef-patty","pepper-jack","bacon-pepper-jam-aioli","cage-free-eggs","crispy-onions","artisan-bun"]},{"name":"Farmers Bagel Stack","section":"Wrapped and Stacked","ingredients":["center-cut-ham","provolone","hardwood-smoked-bacon","cage-free-eggs","brown-mustard-aioli","everything-bagel"]},{"name":"The Chicken and the Egg","section":"Wrapped and Stacked","ingredients":["seared-chicken-breast","cage-free-eggs","bacon-pepper-jam-aioli","crispy-onions","sliced-tomato","artisan-bun"]},{"name":"Belle Breakfast Burrito","section":"Wrapped and Stacked","ingredients":["braised-shredded-pork","bourbon-glaze","mushrooms","roasted-red-peppers","signature-potatoes","provolone","cage-free-eggs","sweet-chili-aioli","flour-tortilla"]},{"name":"Chorizo Breakfast Burrito","section":"Wrapped and Stacked","ingredients":["cage-free-eggs","local-chorizo","poblano-peppers","roasted-corn","signature-potatoes","pepper-jack","smoky-sriracha-sour-cream","flour-tortilla"]},{"name":"Smoked Salmon Croissant","section":"Wrapped and Stacked","ingredients":["cold-smoked-atlantic-salmon","baby-spinach","pickled-red-onions","sliced-tomato","cage-free-eggs","caper-dill-schmear","multigrain-croissant"]},{"name":"Pulled Pork","section":"Lunch Sandwiches","ingredients":["braised-shredded-pork","smoky-bourbon-barbecue-sauce","provolone","banana-peppers","crispy-onions","artisan-bun","ripple-chips"]},{"name":"BLTE","section":"Lunch Sandwiches","ingredients":["hardwood-smoked-bacon","romaine","sliced-tomato","cage-free-eggs","sweet-chili-aioli","pretzel-bun","ripple-chips"]},{"name":"Corned Beef","section":"Lunch Sandwiches","ingredients":["shredded-corned-beef","banana-peppers","pickled-red-onions","pepper-jack","brown-mustard-aioli","split-top-roll","ripple-chips"]},{"name":"Caprese Stack","section":"Lunch Sandwiches","ingredients":["griddled-herb-focaccia","basil-pesto","fresh-mozzarella","sea-salt","marinated-tomatoes","baby-spinach","pickled-red-onions","balsamic-glaze","ripple-chips"]},{"name":"Garden Burger","section":"Lunch Sandwiches","ingredients":["black-bean-patty","avocado","roasted-red-peppers","crispy-onions","creamy-pesto","artisan-bun","ripple-chips"]},{"name":"Cheeseburger","section":"Lunch Sandwiches","ingredients":["four-ounce-beef-patty","cheddar","sliced-tomato","pickled-red-onions","house-burger-sauce","artisan-bun","ripple-chips"]},{"name":"Belle's Caesar","section":"Lunch Salads","ingredients":["marinated-tomatoes","pickled-red-onions","roasted-artichoke-hearts","romaine","focaccia-croutons","parmesan","caesar-dressing"]},{"name":"Fiesta Harvest","section":"Lunch Salads","ingredients":["spring-mix","romaine","banana-peppers","roasted-corn","cherry-tomatoes","avocado","chipotle-ranch","feta","crispy-onions"]},{"name":"Berry Bliss","section":"Lunch Salads","ingredients":["baby-spinach","strawberries","blueberries","goat-cheese","pickled-red-onions","candied-pecans","balsamic-vinaigrette"]},{"name":"Breakfast Sides","section":"Sides","ingredients":["hardwood-smoked-bacon","sausage-patty","center-cut-ham","chicken-sausage-patty","turkey-bacon","vegan-sausage-patty","steel-cut-oats","vegan-egg","cage-free-eggs","signature-potatoes","sweet-potato-chips","cheddar-cheese-grits","cinnamon-rolls","seasonal-fresh-fruit","toasted-almond-granola","everything-bagel","cream-cheese","multigrain-croissant","biscuit","peppercorn-gravy","spring-mix","cherry-tomatoes","multigrain-toast","sourdough-toast","thick-cut-brioche","gluten-free-toast","herbed-goat-cheese-fondue"]},{"name":"Lunch Sides and Adds","section":"Sides","ingredients":["signature-potatoes","loaded-potatoes","sweet-potato-chips","herbed-goat-cheese-fondue","ripple-chips","homestyle-potato-salad","chilled-quinoa-salad","chopped-chicken","cajun-shrimp","flour-tortilla"]},{"name":"Belle Mimosa","section":"Bubbly and Cocktails","ingredients":["champagne","natalies-orange-juice","natalies-blood-orange-juice","grapefruit-juice","cranberry-juice","strawberry-puree","raspberry-puree","mango-puree"]},{"name":"Bloom and Bubbles Zero","section":"Bubbly and Cocktails","ingredients":["natalies-orange-juice","non-alcoholic-champagne"]},{"name":"Make Your Own Bloody","section":"Bubbly and Cocktails","ingredients":["mcclures-bloody-mary-mix","titos-vodka","hendricks-gin","makers-mark-bourbon","lunazul-tequila","founders-solid-gold-lager"]},{"name":"Wake Up Call","section":"Bubbly and Cocktails","ingredients":["espresso","licor-43"]},{"name":"Good Morning Margarita","section":"Bubbly and Cocktails","ingredients":["margarita-mix","lunazul-tequila","soju","salt-rim","sugar-rim"]},{"name":"Lemon Tree","section":"Bubbly and Cocktails","ingredients":["titos-vodka","lemon-juice","champagne","simple-syrup"]},{"name":"Morning Spritz","section":"Bubbly and Cocktails","ingredients":["hendricks-gin","raspberry-puree","lime-juice","champagne"]},{"name":"Sunrise Mule","section":"Bubbly and Cocktails","ingredients":["soju","titos-vodka","lime-juice","ginger-beer","fresh-mint"]},{"name":"Brunch Beers and Beermosa","section":"Bubbly and Cocktails","ingredients":["founders-solid-gold-lager","founders-breakfast-stout","founders-rubaeus","natalies-orange-juice"]},{"name":"Spiked Cold Brew","section":"Bubbly and Cocktails","ingredients":["cold-brew","kahlua","licor-43","baileys","white-chocolate-liqueur","cinnamon-maple-sugar","caramel-sauce","chocolate-sauce","raspberry-puree","whipped-cream"]},{"name":"Iced Lattes and Chai","section":"Coffee and Tea","ingredients":["espresso","chai-concentrate","2-percent-milk","oat-milk","soy-milk","almond-milk","vanilla-syrup","caramel-syrup","swiss-mocha-syrup","hazelnut-syrup","pistachio-syrup","lavender-syrup","cold-foam"]},{"name":"Hot Coffee, Tea and Cocoa","section":"Coffee and Tea","ingredients":["schuil-drip-coffee","cold-brew","hot-tea-selection","hot-chocolate","iced-tea"]},{"name":"Lavender Lift","section":"Sunrise Squeeze and Spark","ingredients":["butterfly-pea-flower","lemonade","lime-juice","lavender-syrup"]},{"name":"Brunch Blush","section":"Sunrise Squeeze and Spark","ingredients":["natalies-blood-orange-juice","grapefruit-juice","lemonade","salt-rim"]},{"name":"Morning Reset","section":"Sunrise Squeeze and Spark","ingredients":["natalies-pineapple-cucumber-kale-zinc-juice","lemonade","coconut-water"]},{"name":"Golden Glow Up","section":"Sunrise Squeeze and Spark","ingredients":["natalies-carrot-ginger-turmeric-apple-juice","lemonade","lemon-lime-splash"]},{"name":"Belle Refresher","section":"Sunrise Squeeze and Spark","ingredients":["lemonade","strawberry-puree","raspberry-puree","mango-puree","lavender-syrup","coconut-water","natural-caffeine-spark"]},{"name":"Sunrise Boosts","section":"Sunrise Squeeze and Spark","ingredients":["natalies-carrot-ginger-turmeric-apple-juice","natalies-pineapple-cucumber-kale-zinc-juice"]},{"name":"Juices and Milk","section":"Juices and Milk","ingredients":["natalies-orange-juice","natalies-blood-orange-juice","grapefruit-juice","cranberry-juice","apple-juice","2-percent-milk","oat-milk","soy-milk","almond-milk","chocolate-milk","coconut-water"]}],"source":"Morning Belle menu rev 6.9.26 (P6 2026 with lunch)"}</script>
+
+<script>
+/* Theme switch (kit) */
+(function () {
+  var root = document.documentElement, btn = document.getElementById('themeSwitch');
+  var sys = window.matchMedia('(prefers-color-scheme: dark)');
+  var meta = document.querySelector('meta[name="theme-color"]');
+  function apply(t) { root.setAttribute('data-theme', t); btn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#1c2f36' : '#eef1e6'); window.dispatchEvent(new Event('mb-theme')); }
+  apply(root.getAttribute('data-theme') || 'light');
+  btn.addEventListener('click', function () { var t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('mb-theme', t); } catch (e) {} apply(t); });
+  if (sys.addEventListener) sys.addEventListener('change', function (e) { var saved = null; try { saved = localStorage.getItem('mb-theme'); } catch (err) {} if (!saved) apply(e.matches ? 'dark' : 'light'); });
+})();
+</script>
+<script>
+/* Spring motion (kit MBJelly) */
+window.MBJelly = (function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function spring(t, w, z) { if (z < 1) { var wd = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t)); } return 1 - Math.exp(-w * t) * (1 + w * t); }
+  function edges(el, l0, w0, l1, w1, ms) {
+    el.style.left = l1 + 'px'; el.style.width = w1 + 'px';
+    if (reduce.matches || !el.animate || w0 <= 0 || (l0 === l1 && w0 === w1)) return;
+    var right = (l1 + w1 / 2) >= (l0 + w0 / 2), L0 = l0, R0 = l0 + w0, L1 = l1, R1 = l1 + w1, base = Math.max(w0, w1), frames = [], N = 42, D = (ms || 700) / 1000;
+    for (var i = 0; i <= N; i++) { var t = i / N * D, lead = spring(t, 24, 0.52), trail = spring(t, 13, 0.62);
+      var L = L0 + (L1 - L0) * (right ? trail : lead), R = R0 + (R1 - R0) * (right ? lead : trail); if (R - L < 8) R = L + 8;
+      var stretch = Math.max(0, (R - L - base) / base), sy = 1 - Math.min(0.16, stretch * 0.2);
+      frames.push({ left: L + 'px', width: (R - L) + 'px', transform: 'scaleY(' + sy.toFixed(3) + ')' }); }
+    el.animate(frames, { duration: ms || 700, easing: 'linear' });
+  }
+  function pill(p, fromEl, toEl) { edges(p, fromEl.offsetLeft, fromEl.offsetWidth, toEl.offsetLeft, toEl.offsetWidth, 700); }
+  return { spring: spring, edges: edges, pill: pill, reduce: reduce };
+})();
+</script>
+<script>
+/* Header collapse + dock (kit, pages mode) */
+(function () {
+  var root = document.documentElement, dock = document.getElementById('dock');
+  function hp() { root.style.setProperty('--hp', Math.min(Math.max(window.scrollY / 140, 0), 1).toFixed(3)); }
+  var pill = dock.querySelector('.dock-pill'), links = Array.prototype.slice.call(dock.querySelectorAll('a'));
+  var targets = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  var lastY = window.scrollY, current = -1, ticking = false, lockUntil = 0;
+  function isDark() { return root.getAttribute('data-theme') === 'dark'; }
+  function setHash(h) { try { if (history.replaceState) history.replaceState(null, '', h); } catch (e) {} }
+  function placePill() { var a = links[current]; if (!a) return; pill.style.left = a.offsetLeft + 'px'; pill.style.width = a.offsetWidth + 'px'; }
+  function trackPill(ms) { var end = performance.now() + ms; (function step() { placePill(); if (performance.now() < end) requestAnimationFrame(step); })(); }
+  function paint() { links.forEach(function (a, n) { var on = n === current; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); a.style.setProperty('--on', isDark() ? a.dataset.onDark : a.dataset.on); });
+    if (links[current]) pill.style.setProperty('--pill', links[current].dataset.c); }
+  function setActive(i) { if (i === current) return; var prev = current; current = i; paint();
+    if (prev > -1 && links[prev] && window.MBJelly) MBJelly.pill(pill, links[prev], links[i]); else trackPill(520); }
+  function setCompact(c) { if (dock.classList.contains('compact') === c) return; dock.classList.toggle('compact', c); trackPill(560); }
+  function showPage(i, fromTap) { targets.forEach(function (t, n) { if (t) t.classList.toggle('active', n === i); }); setActive(i); window.scrollTo({ top: 0, behavior: 'auto' });
+    if (fromTap) setHash(links[i].getAttribute('href')); if (window.MBGlass && MBGlass.refresh) MBGlass.refresh(); }
+  window.MBShowPage = function (id) { var i = links.findIndex(function (a) { return a.getAttribute('href') === '#' + id; }); if (i > -1) { setCompact(false); lockUntil = performance.now() + 900; showPage(i, true); } };
+  function update() { ticking = false; var y = window.scrollY; hp(); if (performance.now() < lockUntil) { lastY = y; return; }
+    var atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 40;
+    if (y < 120 || atBottom) setCompact(false); else if (y > lastY + 6) setCompact(true); else if (y < lastY - 6) setCompact(false); lastY = y; }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener('resize', placePill); window.addEventListener('mb-theme', paint);
+  dock.addEventListener('click', function (e) { var a = e.target.closest('a'); if (dock.classList.contains('compact')) { e.preventDefault(); setCompact(false); return; }
+    if (!a) return; e.preventDefault(); lockUntil = performance.now() + 1100; showPage(links.indexOf(a), true); });
+  var start = links.findIndex(function (a) { return a.getAttribute('href') === location.hash; });
+  showPage(start > -1 ? start : 0);
+  window.addEventListener('hashchange', function () { var i = links.findIndex(function (a) { return a.getAttribute('href') === location.hash; }); if (i > -1) showPage(i); });
+  update(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(placePill);
+})();
+</script>
+
+<script>
+{
+/* ===================== MENU LAB ===================== */
+const DB = JSON.parse(document.getElementById('db').textContent);
+const ING = DB.ingredients, BY = {}; ING.forEach(i => BY[i.id] = i);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+const SRC = {
+  tw: { t: 'Tastewise, Breakfast Trends 2026', u: 'https://tastewise.io/blog/breakfast-trends' },
+  ift: { t: 'IFT Food Technology, Outlook 2027 Flavor Trends', u: 'https://www.ift.org/food-technology-magazine/outlook-2027-flavor-trends' },
+  ds: { t: 'Datassential 2027 Trends, via FoodNavigator', u: 'https://www.foodnavigator.com/Article/2026/10/15/2027-flavours-from-buldak-to-koji-milk/' }
+};
+const N = (n, roles, flags, tags, st) => ({ id: 'new-' + n.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name: n, short: n.replace(/^(ceremonial|seasoned|griddled|oven crisped) /i, '').replace(/ (puree|syrup|crunch|drizzle)$/i, '').replace(/\b\w/g, c => c.toUpperCase()), roles, flags, tags, station: st, isNew: true, uses: 0, items: [],
+  diet: { V: !flags.some(f => f === 'M' || f === 'F'), VE: !flags.some(f => 'MFDEH'.includes(f)), GF: !flags.includes('G'), DF: !flags.includes('D') } });
+const TRENDS = [
+  { id: 'hot-honey', name: 'Hot honey, named', word: 'Calabrian', stage: 'Rising', tags: ['swicy', 'spicy', 'sweet'], src: ['tw', 'ift'],
+    why: 'Hot honey reach among breakfast consumers is up 24%. The next move is naming the chili, like ancho honey or Calabrian, instead of just hot.',
+    bridges: ['light-amber-honey', 'sriracha-honey-glazed-sweet-potatoes', 'sweet-chili-aioli', 'poblano-peppers', 'bacon-pepper-jam-aioli'],
+    adds: [N('Calabrian chili honey', ['sweet', 'sauce', 'flavor'], ['H'], ['swicy', 'spicy', 'sweet'], 'Cold'), N('ancho honey butter', ['spread'], ['H', 'D'], ['swicy', 'smoky', 'rich'], 'Cold')] },
+  { id: 'chili-crisp', name: 'Chili crisp', word: 'Chili Crisp', stage: 'Rising', tags: ['spicy', 'crunchy', 'savory'], src: ['tw', 'ift'],
+    why: 'Chili crisp is up 27% with breakfast consumers, and trend watchers are calling it the next hot honey. It lands hardest on eggs, potatoes and avocado.',
+    bridges: ['cage-free-eggs', 'avocado', 'scallions', 'signature-potatoes', 'cheddar-cheese-grits'],
+    adds: [N('chili crisp', ['garnish', 'crunch', 'seasoning'], ['G'], ['spicy', 'crunchy', 'savory'], 'Line')] },
+  { id: 'fermented-heat', name: 'Fermented heat', word: 'Gochujang', stage: 'Emerging', tags: ['spicy', 'funky', 'tangy', 'savory'], src: ['ds', 'ift'],
+    why: 'After gochujang went mainstream, doubanjiang (a fermented broad bean chili paste) and buldak are on the 2027 watch lists. Pickled and fermented textures ride with them.',
+    bridges: ['chopped-chicken', 'scallions', 'pickled-red-onions', 'cage-free-eggs', 'smoky-sriracha-sour-cream'],
+    adds: [N('gochujang aioli', ['sauce'], ['E'], ['spicy', 'funky', 'sweet'], 'Cold'), N('doubanjiang glaze', ['sauce'], ['G'], ['spicy', 'funky', 'savory'], 'Saute'), N('quick pickled vegetables', ['veg', 'garnish'], [], ['tangy', 'crunchy', 'bright'], 'Cold')] },
+  { id: 'handhelds', name: 'The handheld boom', word: 'Stacked', stage: 'Rising', tags: ['comfort', 'crunchy', 'savory'], src: ['tw'],
+    why: 'Breakfast burritos are up 21%, waffle sandwiches 37%, chicken biscuits 45%. Guests want breakfast they can hold, and we already own the waffle bun and the biscuit. No fryer here, so the chicken gets crisped on the flat top.',
+    bridges: ['biscuit', 'belgian-waffle-bun', 'flour-tortilla', 'peppercorn-gravy', 'light-amber-honey'],
+    adds: [N('griddled crispy chicken cutlet', ['protein'], ['M', 'G', 'D', 'E'], ['crunchy', 'savory', 'comfort'], 'Flat top')] },
+  { id: 'comfort', name: 'Comfort plates', word: 'Country', stage: 'Rising', tags: ['comfort', 'rich', 'peppery'], src: ['tw'],
+    why: 'Comfort claims are up 28%. Biscuits and gravy grew 23% and gravy 13%. Chicken fried steak is up 32% from a small base, but it needs a fryer, so the comfort play here runs through gravy, biscuits and crispy potatoes.',
+    bridges: ['biscuit', 'peppercorn-gravy', 'cheddar-cheese-grits', 'signature-potatoes', 'caramelized-onions'],
+    adds: [N('smashed crispy potatoes', ['starch'], [], ['comfort', 'crunchy', 'savory'], 'Flat top'), N('sausage gravy', ['sauce'], ['M', 'D', 'G'], ['rich', 'comfort', 'peppery'], 'Saute')] },
+  { id: 'mexican', name: 'Mexican mornings', word: 'Poblano', stage: 'Mainstream', tags: ['spicy', 'smoky', 'tangy', 'crunchy'], src: ['tw'],
+    why: 'Mexican cuisine reaches 9% of breakfast consumers and is still growing. Poblano is up 31% and tamales 35%. We already stock poblano, chorizo and roasted corn.',
+    bridges: ['poblano-peppers', 'local-chorizo', 'roasted-corn', 'pepper-jack', 'avocado', 'chipotle-ranch', 'flour-tortilla'],
+    adds: [N('salsa verde', ['sauce', 'dressing'], [], ['tangy', 'bright', 'spicy'], 'Cold'), N('cotija', ['cheese', 'garnish'], ['D'], ['salty', 'tangy'], 'Cold'), N('baked tortilla strips', ['crunch'], [], ['crunchy', 'salty'], 'Oven')] },
+  { id: 'matcha', name: 'Matcha and hojicha', word: 'Matcha', stage: 'Rising', tags: ['earthy', 'roasty', 'creamy'], src: ['tw', 'ift'],
+    why: 'Matcha is up 10% at breakfast and is now paired with other flavors. Hojicha, a roasted green tea, is the next one forecasters name.',
+    bridges: ['oat-milk', 'cold-foam', 'vanilla-syrup', 'strawberry-puree', 'lavender-syrup', 'vanilla-whipped-greek-yogurt'],
+    adds: [N('ceremonial matcha', ['coffee', 'flavor'], [], ['earthy', 'green', 'creamy'], 'Bar'), N('hojicha', ['coffee'], [], ['roasty', 'nutty'], 'Bar'), N('matcha glaze', ['sweet'], ['D'], ['earthy', 'sweet'], 'Pastry')] },
+  { id: 'refresh', name: 'Refreshers and cold foam', word: 'Spark', stage: 'Mainstream', tags: ['bright', 'fruity', 'creamy', 'energy'], src: ['tw'],
+    why: 'Refreshers are up 50% and cold foam 37%, while espresso and lattes soften. Our Belle Refresher and cold foam already sit on the right side of this.',
+    bridges: ['lemonade', 'coconut-water', 'strawberry-puree', 'mango-puree', 'natural-caffeine-spark', 'cold-foam'],
+    adds: [N('strawberry cold foam', ['topping'], ['D'], ['fruity', 'creamy'], 'Bar')] },
+  { id: 'tropical', name: 'Global fruit', word: 'Tropic', stage: 'Emerging', tags: ['tropical', 'fruity', 'tart', 'playful'], src: ['ift'],
+    why: 'Passion fruit, guava, dragon fruit and lychee are on the 2027 lists, with pairings like passion fruit and guava. Ube and pandan bring color and a nutty sweetness.',
+    bridges: ['mango-puree', 'shredded-coconut', 'kiwi', 'coconut-water', 'banana', 'natalies-pineapple-cucumber-kale-zinc-juice'],
+    adds: [N('passion fruit puree', ['flavor', 'sweet'], [], ['tropical', 'tart'], 'Bar'), N('guava jam', ['spread', 'sweet'], [], ['tropical', 'sweet'], 'Cold'), N('ube cream', ['sweet', 'topping'], ['D'], ['sweet', 'nutty', 'playful', 'dessert'], 'Pastry'), N('dragon fruit', ['fruit'], [], ['tropical', 'playful'], 'Cold')] },
+  { id: 'cultured', name: 'Whipped and cultured spreads', word: 'Whipped', stage: 'Rising', tags: ['creamy', 'tangy', 'salty'], src: ['ds', 'ift'],
+    why: 'Whipped feta and burnt honey are named as rising for 2027. Labneh and toum lead a wave of creamy spreads.',
+    bridges: ['feta', 'light-amber-honey', 'vanilla-whipped-greek-yogurt', 'goat-cheese', 'cherry-tomatoes'],
+    adds: [N('whipped feta', ['spread'], ['D'], ['salty', 'tangy', 'creamy'], 'Cold'), N('labneh', ['spread'], ['D'], ['tangy', 'creamy'], 'Cold'), N('burnt honey', ['sweet', 'flavor', 'sauce'], ['H'], ['roasty', 'sweet'], 'Cold')] },
+  { id: 'tart', name: 'Tart and less sweet', word: 'Hibiscus', stage: 'Emerging', tags: ['tart', 'bright', 'tangy', 'floral'], src: ['ds', 'ift'],
+    why: 'Hibiscus brings a tart, cranberry like note that fits the swing toward bold, less sweet flavor. Sumac, preserved lemon and pomegranate molasses do the same job on the plate.',
+    bridges: ['pickled-red-onions', 'lemon-glaze', 'cranberry-juice', 'balsamic-vinaigrette', 'lemonade'],
+    adds: [N('hibiscus syrup', ['flavor'], [], ['tart', 'floral'], 'Bar'), N('sumac', ['seasoning'], [], ['tart', 'bright'], 'Line'), N('preserved lemon', ['garnish', 'veg'], [], ['bright', 'salty'], 'Cold'), N('pomegranate molasses', ['sauce', 'dressing'], [], ['tart', 'sweet'], 'Cold')] },
+  { id: 'toasted', name: 'Roasted and nutty', word: 'Toasted', stage: 'Rising', tags: ['nutty', 'roasty', 'comfort'], src: ['ift'],
+    why: 'Roasted, toasted and nutty notes are expanding familiar flavors: tahini, black sesame, malt, miso, tart cherries and banana all show up in the 2027 outlook.',
+    bridges: ['banana', 'candied-pecans', 'sunflower-seed-butter', 'buckwheat-pancake-batter', 'roasted-corn', 'hazelnut-syrup'],
+    adds: [N('tahini drizzle', ['sauce', 'spread'], [], ['nutty', 'rich'], 'Cold'), N('black sesame crunch', ['crunch'], [], ['nutty', 'crunchy'], 'Cold'), N('malted milk', ['flavor', 'sweet'], ['D', 'G'], ['roasty', 'sweet', 'comfort'], 'Bar'), N('miso butter', ['spread', 'sauce'], ['D'], ['savory', 'funky', 'rich'], 'Cold'), N('tart cherries', ['fruit'], [], ['tart', 'fruity'], 'Cold')] },
+  { id: 'crisp', name: 'Crisp meets creamy', word: 'Crispy', stage: 'Rising', tags: ['crunchy', 'creamy', 'savory'], src: ['ift'],
+    why: 'Texture is the new flavor: crispy garlic and shallots, and contrasts like crisp and creamy. We get the crunch from the oven and the saute pan, not a fryer. Hollandaise and goat cheese fondue are our creamy half already.',
+    bridges: ['crispy-onions', 'everything-bagel-seasoning', 'hollandaise', 'herbed-goat-cheese-fondue', 'avocado'],
+    adds: [N('toasted garlic crumbs', ['crunch', 'garnish'], ['G'], ['crunchy', 'savory'], 'Saute'), N('oven crisped shallots', ['crunch', 'garnish'], [], ['crunchy', 'sweet', 'savory'], 'Oven')] },
+  { id: 'fiber', name: 'Fiber forward', word: 'Garden', stage: 'Rising', tags: ['fiber', 'earthy', 'fresh'], src: ['tw'],
+    why: 'Fiber is up 12% while protein and healthy claims are cooling. Lead with fresh ingredients and fiber on the menu, not with health words.',
+    bridges: ['black-bean-patty', 'tri-colored-quinoa', 'chia-seeds', 'buckwheat-pancake-batter', 'multigrain-toast', 'baby-spinach'],
+    adds: [N('seasoned black beans', ['protein', 'veg'], [], ['earthy', 'fiber', 'savory'], 'Saute'), N('roasted chickpeas', ['crunch'], [], ['nutty', 'crunchy', 'fiber', 'savory'], 'Oven')] },
+  { id: 'calm', name: 'Feelings as flavors', word: 'Golden', stage: 'Emerging', tags: ['warm spice', 'floral', 'comfort'], src: ['ift'],
+    why: 'Forecasters expect flavors sold on how they make you feel, soothing and calming. Ginger turmeric, vanilla and cooling spices carry it.',
+    bridges: ['natalies-carrot-ginger-turmeric-apple-juice', 'lavender-syrup', 'chai-concentrate', 'light-amber-honey', 'fresh-mint', 'oat-milk'],
+    adds: [N('golden turmeric syrup', ['flavor'], [], ['warm spice', 'earthy'], 'Bar'), N('cardamom', ['seasoning', 'flavor', 'finish'], [], ['warm spice', 'floral'], 'Line')] }
+];
+const COOLING = [['Vegan as a claim', 'Down 40%'], ['Healthy as a claim', 'Down 30%'], ['Espresso', 'Down 22%'], ['Smoothies', 'Down 20%'], ['Protein powder', 'Down 19%'], ['Avocado toast', 'Down 18%'], ['Acai', 'Down 13%'], ['Oatmeal', 'Down 12%'], ['Tea', 'Down 11%'], ['Latte', 'Down 7%']];
+TRENDS.forEach(t => t.adds.forEach(a => { BY[a.id] = a; a.trend = t.id; }));
+
+const FMT = {
+  benny: { label: 'Benny', side: 'Kitchen', strict: true, fixed: ['griddled-herb-focaccia', 'cage-free-eggs', 'hollandaise'], nouns: ['Benedict', 'Benny'],
+    note: 'Served on griddled herb focaccia with a cherry tomato spring mix salad.',
+    slots: [{ r: ['protein'], min: 0, max: 1 }, { r: ['veg'], min: 1, max: 2 }, { r: ['sauce', 'spread'], min: 0, max: 1, skip: ['whipped-butter', 'cream-cheese'] }, { r: ['garnish', 'seasoning', 'crunch'], min: 1, max: 1, skip: ['chia-seeds', 'ripple-chips', 'sweet-potato-chips'] }] },
+  omelet: { label: 'Omelet', side: 'Kitchen', strict: true, fixed: ['cage-free-eggs'], nouns: ['Omelet'], note: 'Served with buttered multigrain toast.',
+    slots: [{ r: ['protein'], min: 0, max: 1 }, { r: ['veg'], min: 1, max: 3 }, { r: ['cheese'], min: 1, max: 1 }, { r: ['sauce'], min: 0, max: 1 }, { r: ['garnish', 'seasoning'], min: 0, max: 1, skip: ['chia-seeds'] }] },
+  bowl: { label: 'Bowl', side: 'Kitchen', strict: true, fixed: [], nouns: ['Bowl', 'Hash'], note: 'Served with buttered multigrain toast and two eggs.',
+    slots: [{ r: ['starch'], min: 1, max: 1, skip: ['steel-cut-oats', 'ripple-chips', 'sweet-potato-chips', 'homestyle-potato-salad', 'chilled-quinoa-salad', 'loaded-potatoes', 'baked-tortilla-strips'] }, { r: ['protein'], min: 0, max: 2 }, { r: ['veg'], min: 1, max: 2 }, { r: ['cheese'], min: 0, max: 1 }, { r: ['sauce'], min: 1, max: 1 }, { r: ['garnish', 'seasoning', 'crunch'], min: 1, max: 1, skip: ['ripple-chips', 'sweet-potato-chips', 'baked-tortilla-strips'] }] },
+  toast: { label: 'Toast', side: 'Kitchen', strict: true, fixed: ['multigrain-toast'], nouns: ['Toast'], note: 'On thick cut multigrain toast with two eggs.',
+    slots: [{ r: ['spread'], min: 1, max: 1 }, { r: ['veg', 'fruit'], min: 1, max: 2 }, { r: ['protein'], min: 0, max: 1 }, { r: ['garnish', 'finish', 'seasoning', 'crunch', 'sweet'], min: 1, max: 1 }] },
+  handheld: { label: 'Handheld', side: 'Kitchen', strict: true, fixed: [], nouns: null, note: 'Served with breakfast potatoes or cherry tomato spring mix salad.',
+    slots: [{ r: ['carrier'], min: 1, max: 1, skip: ['multigrain-toast', 'sourdough-toast', 'gluten-free-toast'] }, { r: ['protein'], min: 1, max: 1 }, { r: ['egg'], min: 0, max: 1 }, { r: ['cheese'], min: 0, max: 1 }, { r: ['veg'], min: 1, max: 2 }, { r: ['sauce'], min: 1, max: 1 }, { r: ['crunch'], min: 0, max: 1, skip: ['ripple-chips', 'sweet-potato-chips'] }] },
+  griddle: { label: 'Griddle', side: 'Kitchen', sweet: true, fixed: [], nouns: null, note: 'Served with syrup.',
+    slots: [{ r: ['gbase'], min: 1, max: 1, skip: ['acai-vegan-berry-yogurt', 'steel-cut-oats', 'butter-danish', 'doughnut-bites'] }, { r: ['fruit'], min: 1, max: 2 }, { r: ['sweet', 'spread'], min: 1, max: 1 }, { r: ['crunch'], min: 0, max: 1, only: ['candied-pecans', 'toasted-almond-granola', 'shredded-coconut'] }, { r: ['finish'], min: 1, max: 1, skip: ['balsamic-glaze', 'white-truffle-oil'] }] },
+  salad: { label: 'Salad', side: 'Kitchen', allowFruit: true, fixed: [], nouns: ['Salad'], note: 'Add chicken or Cajun shrimp.',
+    slots: [{ r: ['greens'], min: 1, max: 2 }, { r: ['veg'], min: 2, max: 2 }, { r: ['fruit'], min: 0, max: 1, skip: ['banana', 'seasonal-fresh-fruit'] }, { r: ['cheese'], min: 1, max: 1 }, { r: ['crunch'], min: 1, max: 1, skip: ['ripple-chips', 'sweet-potato-chips'] }, { r: ['dressing'], min: 1, max: 1 }] },
+  squeeze: { label: 'Sunrise Squeeze', side: 'Bar', fixed: [], nouns: ['Squeeze', 'Refresher', 'Spark'], note: 'Add a spark for natural caffeine.',
+    slots: [{ r: ['dbase'], min: 1, max: 1, skip: ['iced-tea'] }, { r: ['juice', 'flavor'], min: 1, max: 2, noAlc: true }, { r: ['rim', 'garnish', 'topping'], min: 0, max: 1, noAlc: true }] },
+  latte: { label: 'Latte', side: 'Bar', fixed: [], nouns: ['Latte'], note: 'Iced, with milk options and cold foam.',
+    slots: [{ r: ['coffee'], min: 1, max: 1, only: ['espresso', 'cold-brew', 'chai-concentrate'] }, { r: ['milk'], min: 1, max: 1, skip: ['chocolate-milk'] }, { r: ['flavor'], min: 1, max: 2, noAlc: true, skip: ['simple-syrup', 'raspberry-puree'] }, { r: ['topping', 'finish', 'rim'], min: 0, max: 1, skip: ['salt-rim', 'sugar-rim', 'natural-caffeine-spark'] }] },
+  cocktail: { label: 'Cocktail', side: 'Bar', fixed: [], nouns: ['Spritz', 'Mule', 'Mimosa', 'Sour'], note: 'Brunch cocktail.',
+    slots: [{ r: ['spirit'], min: 1, max: 1, only: ['titos-vodka', 'hendricks-gin', 'soju', 'lunazul-tequila', 'makers-mark-bourbon'] }, { r: ['juice'], min: 1, max: 1 }, { r: ['bubbles', 'mixer'], min: 1, max: 1, skip: ['mcclures-bloody-mary-mix', 'founders-solid-gold-lager'] }, { r: ['flavor'], min: 0, max: 1, noAlc: true }, { r: ['rim', 'garnish'], min: 0, max: 1, skip: ['parmesan', 'scallions', 'pickled-red-onions', 'chia-seeds', 'shredded-coconut', 'quick-pickled-vegetables', 'cotija', 'toasted-garlic-crumbs', 'oven-crisped-shallots', 'chili-crisp', 'preserved-lemon'] }] }
+};
+const CARRIER_NOUN = { 'flour-tortilla': 'Burrito', 'everything-bagel': 'Bagel Stack', 'multigrain-croissant': 'Croissant', 'belgian-waffle-bun': 'Waffle Stack', 'biscuit': 'Biscuit', 'artisan-bun': 'Sandwich', 'pretzel-bun': 'Melt', 'split-top-roll': 'Melt', 'griddled-herb-focaccia': 'Stack' };
+const GBASE_NOUN = { 'thick-cut-brioche': 'French Toast', 'buttermilk-pancake-batter': 'Pancakes', 'buckwheat-pancake-batter': 'Buckwheat Stack', 'belgian-waffle-batter': 'Waffle', 'doughnut-waffle-batter': 'Doughnut Waffle', 'cinnamon-rolls': 'Cinnamon Roll French Toast' };
+const HANDHELD_ONLY = ['four-ounce-beef-patty', 'black-bean-patty'];
+const VEG_SUBS = ['vegan-egg', 'vegan-sausage-patty', 'egg-whites'];
+const KITCHEN_SWEET = ['Fruit', 'Sweet Toppings', 'Griddle & Pastry Bases'];
+const CREAT = { 1: ['Pantry only', 0, 0.55], 2: ['One new SKU, safe', 1, 0.7], 3: ['One new SKU, bold', 1, 1.1], 4: ['Two new SKUs', 2, 1.4], 5: ['Three new SKUs', 3, 1.8] };
+const DIETS = [['any', 'Any'], ['V', 'Vegetarian'], ['VE', 'Vegan'], ['GF', 'Gluten friendly'], ['DF', 'Dairy free']];
+
+let S = store.get('mb-lab-state', { fmt: 'benny', trend: 'surprise', creat: 3, diet: 'any', under: false });
+let currents = [], locked = new Set();
+
+/* --- candidate pool for a slot --- */
+function okDiet(i) { return S.diet === 'any' || i.diet[S.diet]; }
+function fits(i, f, slot, trend) {
+  if (!i.roles.some(r => slot.r.includes(r))) return false;
+  if (slot.only && !slot.only.includes(i.id) && !i.isNew) return false;
+  if (HANDHELD_ONLY.includes(i.id) && S.fmt !== 'handheld') return false;
+  if (VEG_SUBS.includes(i.id) && !(S.diet === 'V' || S.diet === 'VE')) return false;
+  if (i.isNew && f.side === 'Bar' && !(i.station === 'Bar' || i.roles.some(r => ['flavor', 'topping', 'rim'].includes(r)))) return false;
+  if (i.isNew && f.side === 'Kitchen' && i.station === 'Bar') return false;
+  if (slot.skip && slot.skip.includes(i.id)) return false;
+  if (slot.noAlc && i.flags.includes('A')) return false;
+  if (!okDiet(i)) return false;
+  if (i.isNew) { if (trend && i.trend !== trend.id) return false; }
+  else if (i.side !== f.side) return false;
+  const tags = i.tags || [];
+  if (f.strict) {
+    if (tags.includes('dessert')) return false;
+    if (!i.isNew && KITCHEN_SWEET.includes(i.category) && !(f.allowFruit && i.category === 'Fruit')) return false;
+  }
+  if (f.sweet && i.id === 'fresh-mint') return true;
+  if (f.sweet && !i.isNew && i.category === 'Sauces & Spreads' && !tags.some(t => ['sweet', 'dessert', 'nutty'].includes(t))) return false;
+  if (f.sweet && (tags.includes('savory') || ['Proteins', 'Vegetables', 'Greens & Herbs', 'Cheese & Dairy'].includes(i.category) && !tags.includes('dessert') && !tags.includes('sweet'))) return false;
+  return true;
+}
+function weight(i, trend, temp) {
+  let w = 1;
+  if (trend) { const ov = (i.tags || []).filter(t => trend.tags.includes(t)).length; w += ov * 2.2; if (trend.bridges.includes(i.id)) w += 4; }
+  if (!i.isNew) { w += Math.min(i.uses, 10) * 0.12; if (S.under && i.uses === 1) w += 5; }
+  return Math.pow(w, 1 / temp);
+}
+function pickW(list, trend, temp) {
+  const ws = list.map(i => weight(i, trend, temp)), tot = ws.reduce((a, b) => a + b, 0);
+  let r = Math.random() * tot; for (let k = 0; k < list.length; k++) { r -= ws[k]; if (r <= 0) return list[k]; } return list[list.length - 1];
+}
+
+function genOne(avoid) {
+  const f = FMT[S.fmt];
+  let trend = S.trend === 'surprise' ? null : TRENDS.find(t => t.id === S.trend) || null;
+  const fitsFmt = t => t.adds.some(a => f.slots.some(s => fits(a, f, s, t))) || t.bridges.some(b => BY[b] && f.slots.some(s => fits(BY[b], f, s, t)));
+  if (S.trend === 'surprise') { const strong = TRENDS.filter(t => t.adds.some(a => f.slots.some(s => fits(a, f, s, t)))); const ok = CREAT[S.creat][1] && strong.length ? strong : TRENDS.filter(fitsFmt); const fresh = ok.filter(t => !avoid.has(t.id)); const pool = fresh.length ? fresh : ok; trend = pool[Math.floor(Math.random() * pool.length)] || null; }
+  const [, nNew, temp] = CREAT[S.creat];
+  const fixed = f.fixed.map(id => BY[id]);
+  const blocked = fixed.filter(i => !okDiet(i));
+  const used = new Set(fixed.map(i => i.id)), shorts = new Set(fixed.map(i => i.short));
+  const fill = f.slots.map(() => []);
+  const place = (i) => { for (let k = 0; k < f.slots.length; k++) { const s = f.slots[k]; if (fill[k].length < s.max && fits(i, f, s, i.isNew ? BY[i.id] && TRENDS.find(t => t.id === i.trend) : trend)) { fill[k].push(i); used.add(i.id); shorts.add(i.short); return true; } } return false; };
+  // 1. locked ingredients stay
+  [...locked].forEach(id => { const i = BY[id]; if (i && !used.has(id) && (!i.isNew || i.trend === (trend && trend.id))) place(i); });
+  // 2. trend new SKUs by creativity
+  if (trend && nNew) { const adds = trend.adds.filter(a => !used.has(a.id) && f.slots.some(s => fits(a, f, s, trend))).sort(() => Math.random() - .5);
+    let added = [...used].filter(id => BY[id].isNew).length; for (const a of adds) { if (added >= nNew) break; if (place(a)) added++; } }
+  // 3. fill each slot from the pantry
+  f.slots.forEach((s, k) => {
+    const want = s.min + Math.floor(Math.random() * (s.max - s.min + 1)) + (s.min === 0 && trend && Math.random() < .35 ? 1 : 0);
+    while (fill[k].length < Math.min(Math.max(want, s.min), s.max)) {
+      const pool = ING.filter(i => !used.has(i.id) && !shorts.has(i.short) && fits(i, f, s, null));
+      if (!pool.length) break; const p = pickW(pool, trend, temp); fill[k].push(p); used.add(p.id); shorts.add(p.short);
+    }
+  });
+  const picks = fill.flat();
+  return build(f, trend, fixed, picks, blocked);
+}
+function generate() {
+  const out = [], names = new Set(), tr = new Set();
+  for (let k = 0; k < 14 && out.length < 3; k++) { const c = genOne(tr); if (names.has(c.name) && k < 12) continue; names.add(c.name); if (c.trend) tr.add(c.trend.id); out.push(c); }
+  currents = out; renderTickets();
+}
+function respin(n) {
+  const others = currents.filter((_, k) => k !== n), tr = new Set(others.filter(c => c.trend).map(c => c.trend.id)), names = new Set(others.map(c => c.name));
+  let c; for (let k = 0; k < 12; k++) { c = genOne(tr); if (!names.has(c.name) && c.name !== currents[n].name) break; }
+  currents[n] = c; renderTickets(n);
+}
+
+function build(f, trend, fixed, picks, blocked) {
+  const all = [...picks, ...fixed];
+  const hero = picks.find(i => i.isNew) || picks.find(i => i.roles.includes('protein')) || picks.slice().sort((a, b) => a.uses - b.uses)[0] || all[0];
+  let noun = f.nouns ? f.nouns[Math.floor(Math.random() * f.nouns.length)] : null;
+  if (S.fmt === 'handheld') { const c = picks.find(i => i.roles.includes('carrier')); noun = c && (CARRIER_NOUN[c.id] || 'Sandwich') || 'Sandwich'; }
+  if (S.fmt === 'griddle') { const b = picks.find(i => i.roles.includes('gbase')); noun = b && GBASE_NOUN[b.id] || 'Stack'; }
+  if (S.fmt === 'cocktail') { const ids = picks.map(i => i.id); noun = ids.includes('ginger-beer') ? 'Mule' : ids.includes('champagne') || ids.includes('non-alcoholic-champagne') ? (Math.random() < .5 ? 'Spritz' : 'Mimosa') : ['Smash', 'Sour', 'Cooler'][Math.floor(Math.random() * 3)]; }
+  let words = [];
+  const hasAdd = trend && picks.some(i => i.isNew);
+  if (hasAdd && hero && !hero.isNew && !hero.short.toLowerCase().includes(trend.word.toLowerCase())) words.push(trend.word);
+  if (hero) words.push(hero.short);
+  let w = [...words.join(' ').split(' ')]; const nw = noun.split(' ');
+  w = w.filter(x => !nw.includes(x)); while (w.length + nw.length > 5 && w.length > 1) w.shift();
+  const name = titleCase([...w, ...nw].join(' '));
+  const order = S.fmt === 'benny' || S.fmt === 'toast' ? [...picks, ...fixed.filter(i => i.id !== 'griddled-herb-focaccia' && i.id !== 'multigrain-toast')] : all;
+  let desc = order.filter(i => !i.roles.includes('carrier')).map(i => i.name).join(', ');
+  const carrier = all.find(i => i.roles.includes('carrier')); if (carrier) desc += ', ' + carrier.name;
+  return { name, desc, fmt: S.fmt, fmtLabel: f.label, note: f.note, trend, ings: all, fixedIds: fixed.map(i => i.id), blocked };
+}
+function titleCase(s) { return s.replace(/\b([a-z])/g, c => c.toUpperCase()).replace(/\bAnd\b/g, 'and'); }
+
+function score(ings) {
+  const have = ings.filter(i => !i.isNew), news = ings.filter(i => i.isNew);
+  const reuse = have.length ? (have.reduce((a, i) => a + i.uses, 0) / have.length) : 0;
+  const stations = [...new Set(ings.map(i => i.station))];
+  const diet = ['V', 'VE', 'GF', 'DF'].filter(k => ings.every(i => i.diet && i.diet[k]));
+  return { have: have.length, total: ings.length, news: news.length, reuse, stations, diet };
+}
+function warnings(c) {
+  const w = [], ids = c.ings.map(i => i.id);
+  if (c.fmt === 'toast' && ids.includes('avocado')) w.push('Avocado toast reach is down 18% with breakfast consumers. Let avocado play support, not lead.');
+  if (ids.includes('acai-vegan-berry-yogurt')) w.push('Acai reach is down 13%.');
+  if (ids.includes('steel-cut-oats')) w.push('Oatmeal reach is down 12%.');
+  if (c.fmt === 'latte') w.push('Lattes and espresso are softening while refreshers and cold foam climb. Lead with the foam or the flavor.');
+  if (S.diet === 'VE') w.push('Vegan as a menu claim is down 40%. Make it vegan, but sell it on flavor.');
+  if (c.ings.some(i => /\b(deep fried|fried chicken|fried steak|tempura|fritter|beignet|churro|frites|fries)\b/i.test(i.name))) w.push('This needs a fryer, and we do not have one. Rework it for the flat top or the oven.');
+  if (c.blocked && c.blocked.length) w.push('This format needs ' + c.blocked.map(i => i.name).join(' and ') + ', which does not fit the diet you picked. Swap it before it ships.');
+  return w;
+}
+const DIETNAME = { V: 'Vegetarian', VE: 'Vegan', GF: 'Gluten friendly', DF: 'Dairy free' };
+const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+function ticketHTML(c, opts) {
+  const sc = score(c.ings), w = warnings(c);
+  const chips = c.ings.map(i => {
+    const fx = c.fixedIds && c.fixedIds.includes(i.id), lk = locked.has(i.id);
+    const u = i.isNew ? 'New SKU' : i.uses + (i.uses === 1 ? ' use' : ' uses');
+    return opts.lockable && !fx ? `<button class="ing${i.isNew ? ' new' : ''}" type="button" data-lock="${esc(i.id)}" aria-pressed="${lk}" title="Tap to keep on the next spin">${lk ? LOCK : ''}${esc(i.name)} <span class="u">${u}</span></button>`
+      : `<span class="ing fixed${i.isNew ? ' new' : ''}">${esc(i.name)} <span class="u">${u}</span></span>`;
+  }).join('');
+  return `<div class="eyebrow">${esc(c.fmtLabel)}${c.trend ? ' · ' + esc(c.trend.name) : ' · Pantry only'}</div>
+    <div class="t-name">${esc(c.name)}</div>
+    <div class="t-desc">${esc(c.desc)}</div>
+    ${c.note ? `<div class="t-note">${esc(c.note)}</div>` : ''}
+    <div class="ings">${chips}</div>
+    <div class="stats">
+      <div class="stat"><b>${sc.have}/${sc.total}</b><span>On hand</span></div>
+      <div class="stat"><b>${sc.news}</b><span>New SKUs</span></div>
+      <div class="stat"><b>${sc.reuse.toFixed(1)}</b><span>Avg menu uses</span></div>
+      <div class="stat"><b>${sc.stations.length}</b><span>${esc(sc.stations.join(', '))}</span></div>
+    </div>
+    <div class="badges">${c.trend && c.trend.stage ? `<span class="badge st-${c.trend.stage}">${c.trend.stage}</span>` : ''}${sc.diet.map(d => `<span class="badge">${DIETNAME[d]}</span>`).join('')}</div>
+    ${c.why ? `<div class="why"><b>Why it works.</b> ${esc(c.why)}</div>` : c.trend ? `<div class="why"><b>Why now.</b> ${esc(c.trend.why)}</div>` : ''}
+    ${w.map(x => `<div class="warn">${esc(x)}</div>`).join('')}`;
+}
+
+function renderTickets(flash) {
+  $('tickets').innerHTML = currents.map((c, n) => { const sc = score(c.ings);
+    return `<div class="glass ticket ${sc.news ? 'glow-yellow' : 'glow-green'}" style="--glow:${sc.news ? .5 : .65}" data-card="${n}">${ticketHTML(c, { lockable: true })}
+      <div class="btn-row"><button class="btn" type="button" data-save="${n}">Save</button><button class="btn" type="button" data-respin="${n}">Respin this one</button></div></div>`; }).join('');
+  $('tickets').querySelectorAll('[data-save]').forEach(b => b.onclick = () => { saveConcept(currents[+b.dataset.save], b.closest('.glass')); b.textContent = 'Saved'; });
+  $('tickets').querySelectorAll('[data-respin]').forEach(b => b.onclick = () => respin(+b.dataset.respin));
+  $('tickets').querySelectorAll('[data-lock]').forEach(b => b.onclick = () => { const id = b.dataset.lock; locked.has(id) ? locked.delete(id) : locked.add(id);
+    $('tickets').querySelectorAll(`[data-lock="${id}"]`).forEach(x => x.setAttribute('aria-pressed', locked.has(id))); });
+  if (flash != null) { const el = $('tickets').querySelector(`[data-card="${flash}"]`); if (el) { el.classList.add('bloom'); } }
+  if (window.MBGlass && MBGlass.refresh) MBGlass.refresh();
+}
+$('spin').onclick = generate;
+
+/* --- saved shortlist --- */
+let saved = store.get('mb-lab-saved', []);
+function saveConcept(c, card) {
+  const sc = score(c.ings);
+  saved.unshift({ name: c.name, desc: c.desc, fmt: c.fmtLabel, trend: c.trend ? c.trend.name : 'Pantry only', news: c.ings.filter(i => i.isNew).map(i => i.name), have: sc.have, total: sc.total, at: new Date().toLocaleDateString() });
+  saved = saved.slice(0, 30); store.set('mb-lab-saved', saved); renderSaved();
+  if (card) { card.classList.remove('bloom'); void card.offsetWidth; card.classList.add('bloom'); }
+}
+function renderSaved() {
+  const el = $('saved');
+  el.innerHTML = (saved.length ? saved.map((s, n) => `<div class="saved-row"><div><b>${esc(s.name)}</b><p>${esc(s.desc)}</p><p>${esc(s.fmt)} · ${esc(s.trend)} · ${s.have}/${s.total} on hand${s.news.length ? ' · New: ' + esc(s.news.join(', ')) : ''}</p></div><button class="x" type="button" data-del="${n}" aria-label="Remove ${esc(s.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')
+    + `<div class="btn-row"><button class="btn" type="button" id="copySaved">Copy shortlist</button></div>` : `<p class="empty">Save the concepts worth a test kitchen run. They stay on this device.</p>`);
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { saved.splice(+b.dataset.del, 1); store.set('mb-lab-saved', saved); renderSaved(); });
+  const cp = $('copySaved'); if (cp) cp.onclick = () => copy(saved.map(s => `${s.name.toUpperCase()}\n${s.desc}\n${s.fmt} | ${s.trend} | ${s.have}/${s.total} on hand${s.news.length ? ' | New SKUs: ' + s.news.join(', ') : ''}`).join('\n\n'), cp);
+}
+function copy(text, btn) { const done = () => { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = o, 1400); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => fallback()); else fallback();
+  function fallback() { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); } }
+
+/* --- controls --- */
+function renderControls() {
+  const k = Object.entries(FMT).filter(([, f]) => f.side === 'Kitchen'), b = Object.entries(FMT).filter(([, f]) => f.side === 'Bar');
+  const chip = ([id, f]) => `<button class="chip" type="button" data-fmt="${id}" aria-pressed="${S.fmt === id}">${f.label}</button>`;
+  $('fmtChips').innerHTML = k.map(chip).join('') + `<span class="grp" style="flex-basis:100%;height:2px"></span>` + b.map(chip).join('');
+  $('fmtChips').querySelectorAll('[data-fmt]').forEach(x => x.onclick = () => { S.fmt = x.dataset.fmt; locked.clear(); commit(); });
+  $('trendSel').innerHTML = `<option value="surprise">Surprise me</option><option value="none">Pantry only, no trend</option>` + ['Emerging', 'Rising', 'Mainstream'].map(st => `<optgroup label="${st}">` + TRENDS.filter(t => t.stage === st).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('') + `</optgroup>`).join('');
+  $('trendSel').value = S.trend; $('creat').value = S.creat; $('creatOut').textContent = CREAT[S.creat][0]; $('under').checked = S.under;
+  $('dietChips').innerHTML = DIETS.map(([id, l]) => `<button class="chip" type="button" data-diet="${id}" aria-pressed="${S.diet === id}">${l}</button>`).join('');
+  $('dietChips').querySelectorAll('[data-diet]').forEach(x => x.onclick = () => { S.diet = x.dataset.diet; locked.clear(); commit(); });
+}
+function commit() { store.set('mb-lab-state', S); renderControls(); generate(); }
+$('trendSel').onchange = e => { S.trend = e.target.value; locked.clear(); commit(); };
+$('creat').oninput = e => { S.creat = +e.target.value; $('creatOut').textContent = CREAT[S.creat][0]; };
+$('creat').onchange = () => commit();
+$('under').onchange = e => { S.under = e.target.checked; commit(); };
+
+/* --- Pantry --- */
+let P = { q: '', side: 'All', cat: 'All', one: false };
+const CATS = [...new Set(ING.map(i => i.category))];
+function renderPantryStatic() {
+  const kit = ING.filter(i => i.side === 'Kitchen'), one = kit.filter(i => i.uses === 1).length;
+  $('srcLine').textContent = 'Source: ' + DB.source;
+  $('kpis').innerHTML = [[ING.length, 'Ingredients'], [kit.length, 'Kitchen'], [ING.length - kit.length, 'Bar'], [one, 'Kitchen single use']].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('sideChips').innerHTML = ['All', 'Kitchen', 'Bar'].map(s => `<button class="chip" type="button" data-side="${s}" aria-pressed="${P.side === s}">${s}</button>`).join('');
+  $('sideChips').querySelectorAll('[data-side]').forEach(b => b.onclick = () => { P.side = b.dataset.side; P.cat = 'All'; renderPantryStatic(); renderPantry(); });
+  const cats = CATS.filter(c => P.side === 'All' || ING.some(i => i.category === c && i.side === P.side));
+  $('catChips').innerHTML = ['All', ...cats].map(c => `<button class="chip" type="button" data-cat="${esc(c)}" aria-pressed="${P.cat === c}">${esc(c)}</button>`).join('');
+  $('catChips').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { P.cat = b.dataset.cat; renderPantryStatic(); renderPantry(); });
+}
+function renderPantry() {
+  const q = P.q.toLowerCase(), max = Math.max(...ING.map(i => i.uses));
+  const list = ING.filter(i => (P.side === 'All' || i.side === P.side) && (P.cat === 'All' || i.category === P.cat) && (!P.one || i.uses === 1)
+    && (!q || i.name.toLowerCase().includes(q) || i.items.some(m => m.toLowerCase().includes(q)))).sort((a, b) => b.uses - a.uses || a.name.localeCompare(b.name));
+  $('pcount').textContent = list.length + ' shown. Sorted by how many menu items use them.';
+  $('plist').innerHTML = list.map(i => `<div class="prow"><button type="button" aria-expanded="false" data-p="${esc(i.id)}"><div><div class="pname">${esc(i.name)}</div><div class="pmeta">${esc(i.category)} · ${esc(i.station)}</div></div><div><div class="usen">${i.uses} ${i.uses === 1 ? 'item' : 'items'}</div><div class="bar${i.uses === 1 ? ' one' : ''}"><i style="width:${Math.max(6, i.uses / max * 100)}%"></i></div></div></button><div class="pdetail" hidden></div></div>`).join('') || '<p class="empty">Nothing matches.</p>';
+  $('plist').querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+    const i = BY[b.dataset.p], d = b.nextElementSibling, open = d.hidden; d.hidden = !open; b.setAttribute('aria-expanded', open);
+    if (open) d.innerHTML = `<b>Used in:</b> ${esc(i.items.join(', '))}<br><b>Roles:</b> ${esc(i.roles.join(', '))} · <b>Flavor:</b> ${esc(i.tags.filter(t => t !== 'dessert').join(', '))}<br>${['V', 'VE', 'GF', 'DF'].filter(k => i.diet[k]).map(k => `<span class="dg">${DIETNAME[k]}</span>`).join('')}`;
+  });
+}
+$('q').oninput = e => { P.q = e.target.value; renderPantry(); };
+$('onlyOne').onchange = e => { P.one = e.target.checked; renderPantry(); };
+$('copyCsv').onclick = () => {
+  const cell = v => /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+  const rows = [['Ingredient', 'Side', 'Category', 'Roles', 'Station', 'Flavor tags', 'Vegetarian', 'Vegan', 'Gluten friendly', 'Dairy free', 'Menu uses', 'Used in']]
+    .concat(ING.map(i => [i.name, i.side, i.category, i.roles.join(' '), i.station, i.tags.filter(t => t !== 'dessert').join(' '), ...['V', 'VE', 'GF', 'DF'].map(k => i.diet[k] ? 'Y' : ''), i.uses, i.items.join('; ')]));
+  copy(rows.map(r => r.map(cell).join(',')).join('\n'), $('copyCsv'));
+};
+
+/* --- Trends --- */
+function renderTrends() {
+  const order = { Emerging: 0, Rising: 1, Mainstream: 2 };
+  $('tlist').innerHTML = TRENDS.slice().sort((a, b) => order[a.stage] - order[b.stage]).map(t => {
+    const have = t.bridges.filter(b => BY[b]);
+    return `<div class="glass"><div class="badges" style="margin:0 0 .5rem"><span class="badge st-${t.stage}">${t.stage}</span></div>
+      <div class="card-title">${esc(t.name)}</div><div class="card-body">${esc(t.why)}</div>
+      <div class="mini-h">Already on hand · ${have.length}</div><div class="mini">${have.map(b => `<span>${esc(BY[b].name)}</span>`).join('')}</div>
+      <div class="mini-h">New SKUs it could add</div><div class="mini">${t.adds.map(a => `<span class="n">${esc(a.name)}</span>`).join('')}</div>
+      <div class="tsrc">${t.src.map(s => `<a href="${SRC[s].u}" target="_blank" rel="noopener">${esc(SRC[s].t)}</a>`).join(' · ')}</div>
+      <div class="btn-row"><button class="btn primary" type="button" data-use="${t.id}">Build with this</button></div></div>`;
+  }).join('') + `<div class="glass glow-coral" style="--glow:.5"><div class="eyebrow">Cooling</div><div class="card-title">What is losing reach at breakfast</div>
+      <div class="card-body">Change in reach among US breakfast consumers over the past 12 months. Three of these sit on our menu today: avocado toast, the acai bowl and the oats bowl.</div>
+      <ul class="cool" style="margin-top:.7rem">${COOLING.map(([n, v]) => `<li><span>${n}</span><b>${v}</b></li>`).join('')}</ul>
+      <div class="tsrc"><a href="${SRC.tw.u}" target="_blank" rel="noopener">${SRC.tw.t}</a></div></div>`;
+  $('tlist').querySelectorAll('[data-use]').forEach(b => b.onclick = () => {
+    const t = TRENDS.find(x => x.id === b.dataset.use);
+    if (!FMT[S.fmt] || !(t.adds.some(a => FMT[S.fmt].slots.some(s => fits(a, FMT[S.fmt], s, t))))) { const f = Object.keys(FMT).find(k => t.adds.some(a => FMT[k].slots.some(s => fits(a, FMT[k], s, t)))); if (f) S.fmt = f; }
+    S.trend = t.id; if (S.creat < 2) S.creat = 3; locked.clear(); commit(); window.MBShowPage('lab');
+  });
+}
+
+renderControls(); renderPantryStatic(); renderPantry(); renderTrends(); renderSaved(); generate();
+}
+</script>
+<script>
+/* ===== v4 REFRACTION (kit MBGlass, unchanged) ===== */
+window.MBGlass = (function () {
+  var root = document.documentElement, cv = document.getElementById('glc'), gl = null;
+  try { gl = cv.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false }); } catch (e) {}
+  if (!gl) return { start: function () {}, stop: function () {}, refresh: function () {}, ok: false };
+  var MAX = 20;
+  var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  var FS = [
+    'precision highp float;',
+    'uniform vec2 uRes;uniform float uDpr;uniform float uH;uniform float uDark;uniform float uT;',
+    'uniform vec4 uFruit[3];uniform vec3 uFruitC[3];uniform float uCut[3];',
+    'uniform vec4 uRect[' + MAX + '];uniform vec4 uMeta[' + MAX + '];uniform float uN;',
+    'const float PI=3.14159265;',
+    'vec3 ground(vec2 p){',
+    ' float t=clamp((p.x*0.17+p.y*0.985)/(uRes.x*0.17+uRes.y*0.985),0.,1.);',
+    ' vec3 c;',
+    ' if(uDark<0.5){ vec3 a=vec3(243.,245.,236.)/255.,b=vec3(236.,240.,228.)/255.,d=vec3(230.,235.,220.)/255.; c = t<0.58 ? mix(a,b,t/0.58) : mix(b,d,(t-0.58)/0.42); }',
+    ' else{ vec3 a=vec3(47.,74.,84.)/255.,b=vec3(38.,62.,71.)/255.,d=vec3(28.,47.,54.)/255.; c = t<0.58 ? mix(a,b,t/0.58) : mix(b,d,(t-0.58)/0.42); }',
+    ' return c;',
+    '}',
+    'vec3 vignette(vec3 c,vec2 p){',
+    ' vec2 q=(p-vec2(uRes.x*0.5,uRes.y*0.36))/vec2(uRes.x*0.78,uRes.y*0.62);',
+    ' float r=clamp(length(q),0.,1.4); float lift=1.0-smoothstep(0.0,1.0,r);',
+    ' if(uDark<0.5){ c=mix(c,vec3(1.),lift*0.5); c=mix(c,vec3(0.27,0.35,0.24),smoothstep(0.55,1.35,r)*0.14); }',
+    ' else { c=mix(c,vec3(1.),lift*0.06); c*= 1.0-smoothstep(0.5,1.35,r)*0.32; }',
+    ' return c;',
+    '}',
+    'vec4 slice(vec2 p,vec4 F,vec3 C,float cut){',
+    ' vec2 d=p-F.xy;float R=F.z;float r=length(d);',
+    ' if(r>R*1.12) return vec4(0.);',
+    ' float t=r/R; float soft=21.0/R; float ang=atan(d.y,d.x)+0.14;',
+    ' float g=abs(fract(ang/(PI*0.25))-0.5)*2.0; vec3 W=vec3(1.);',
+    ' vec3 col=mix(C,mix(C,W,0.5),smoothstep(0.42,0.94,g));',
+    ' col=mix(col,W,smoothstep(0.78,1.06,g));',
+    ' col=mix(col,W,1.0-smoothstep(0.02,0.19,t));',
+    ' col=mix(col,W,smoothstep(0.55,0.78,t)*(1.0-smoothstep(0.74,0.94,t)));',
+    ' col=mix(col,C,smoothstep(0.74,0.96,t));',
+    ' col=mix(col,mix(C,W,0.45),smoothstep(0.90,1.02,t));',
+    ' float hi=1.0-smoothstep(0.0,0.72,length(d-vec2(-R*0.26,-R*0.3))/R); col=mix(col,W,hi*0.3);',
+    ' float a=(1.0-smoothstep(1.0-soft,1.0+soft,t))*F.w;',
+    ' if(cut<0.99){ a*= 1.0-smoothstep(R*(2.0*cut-1.0)-19.0,R*(2.0*cut-1.0)+19.0,d.y); }',
+    ' return vec4(col,a);',
+    '}',
+    'void band(inout vec3 col,vec2 p,float yc,float w,vec3 c,float a){ float d=abs(p.y-yc); float m=1.0-smoothstep(w-7.0,w+7.0,d); col=mix(col,c,m*a); }',
+    'vec3 swirl(vec3 col,vec2 p){',
+    ' float x=p.x/uRes.x; float base=uRes.y*0.885+sin(uT*0.11)*8.0; float amp=uRes.y*0.05;',
+    ' float y=base+sin(x*4.1-1.0+uT*0.055)*amp+sin(x*7.3+uT*0.04)*amp*0.26;',
+    ' float a=(uDark<0.5)?0.5:0.3;',
+    ' band(col,p,y-uRes.y*0.055,uRes.y*0.030,vec3(140.,186.,180.)/255.,a);',
+    ' band(col,p,y-uRes.y*0.018,uRes.y*0.027,vec3(246.,216.,81.)/255.,a);',
+    ' band(col,p,y+uRes.y*0.002,uRes.y*0.015,vec3(140.,196.,94.)/255.,a);',
+    ' band(col,p,y+uRes.y*0.022,uRes.y*0.023,vec3(228.,112.,95.)/255.,a);',
+    ' band(col,p,y+uRes.y*0.052,uRes.y*0.020,vec3(243.,166.,58.)/255.,a);',
+    ' band(col,p,y-uRes.y*0.072+sin(x*3.0)*8.0,3.0,vec3(1.),a*0.9);',
+    ' return col;',
+    '}',
+    'vec3 bg(vec2 p){ vec3 c=vignette(ground(p),p); c=swirl(c,p); for(int i=0;i<3;i++){ vec4 s=slice(p,uFruit[i],uFruitC[i],uCut[i]); c=mix(c,s.rgb,s.a); } return c; }',
+    'float sdb(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return min(max(q.x,q.y),0.)+length(max(q,0.))-r;}',
+    'void main(){',
+    ' vec2 p=vec2(gl_FragCoord.x,uH-gl_FragCoord.y)/uDpr; vec3 col=bg(p);',
+    ' float hit=-1.;vec4 R=vec4(0.);vec4 M=vec4(0.);float dd=0.;',
+    ' for(int i=0;i<' + MAX + ';i++){ if(float(i)>=uN)break; vec4 r=uRect[i];vec2 h=r.zw*0.5;vec2 c=r.xy+h;float rad=min(uMeta[i].x,min(h.x,h.y)); float d=sdb(p-c,h,rad); if(d<0.){hit=float(i);R=r;M=uMeta[i];M.x=rad;dd=d;} }',
+    ' if(hit>=0.){',
+    '  vec2 h=R.zw*0.5;vec2 c=R.xy+h;float s=M.y;',
+    '  vec2 g=vec2(sdb(p+vec2(1.,0.)-c,h,M.x)-sdb(p-vec2(1.,0.)-c,h,M.x),sdb(p+vec2(0.,1.)-c,h,M.x)-sdb(p-vec2(0.,1.)-c,h,M.x));',
+    '  vec2 n=length(g)>0.0001?normalize(g):vec2(0.);',
+    '  float depth=-dd;float W=max(4.,min(M.z,min(h.x,h.y)));',
+    '  float t=clamp(depth/W,0.,1.);float bend=(1.-t)*(1.-t); float amt=bend*W*3.4*s;',
+    '  vec2 q=c+(p-c)*(1.-0.11*s);',
+    '  vec3 refr=vec3(bg(q+n*amt).r,bg(q+n*amt*1.25).g,bg(q+n*amt*1.5).b);',
+    '  float lum=dot(refr,vec3(0.299,0.587,0.114));refr=mix(vec3(lum),refr,1.0+0.3*s);',
+    '  if(uDark<0.5){refr=mix(refr,vec3(1.),0.02*s);}else{refr*=1.0-0.03*s;}',
+    '  col=mix(col,refr,smoothstep(0.,1.2,depth)*clamp(s,0.,1.));',
+    ' }',
+    ' gl_FragColor=vec4(col,1.);',
+    '}'
+  ].join('\n');
+  function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(s)); return null; } return s; }
+  var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
+  if (!vs || !fs) return { start: function () {}, stop: function () {}, refresh: function () {}, ok: false };
+  var pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return { start: function () {}, stop: function () {}, refresh: function () {}, ok: false };
+  gl.useProgram(pr);
+  var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  var aLoc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(aLoc); gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+  var U = {}; ['uRes', 'uDpr', 'uH', 'uDark', 'uT', 'uFruit', 'uFruitC', 'uCut', 'uRect', 'uMeta', 'uN'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+  var FRUIT = [
+    { c: [240, 138, 46], cut: 1.00, r: 0.30, o: 0.60, d: 17, k: [[1.02, -0.03], [0.96, 0.02], [1.04, 0.06], [0.99, 0.01]] },
+    { c: [232, 69, 107], cut: 1.00, r: 0.25, o: 0.58, d: 21, k: [[-0.04, 0.52], [0.02, 0.47], [-0.02, 0.57], [0.01, 0.5]] },
+    { c: [140, 196, 94], cut: 0.52, r: 0.29, o: 0.60, d: 25, k: [[0.72, 1.02], [0.64, 0.97], [0.75, 1.05], [0.68, 1.0]] }
+  ];
+  var fC = new Float32Array(9); FRUIT.forEach(function (f, i) { fC[i * 3] = f.c[0] / 255; fC[i * 3 + 1] = f.c[1] / 255; fC[i * 3 + 2] = f.c[2] / 255; });
+  var cuts = new Float32Array(FRUIT.map(function (f) { return f.cut; }));
+  var fU = new Float32Array(12), rectU = new Float32Array(MAX * 4), metaU = new Float32Array(MAX * 4);
+  function ease(x) { return x * x * (3 - 2 * x); }
+  var dpr = 1, W = 0, H = 0;
+  function size() { var d = Math.min(window.devicePixelRatio || 1, 1.5), w = cv.clientWidth, h = cv.clientHeight; if (w === W && h === H && d === dpr) return; dpr = d; W = w; H = h; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); gl.viewport(0, 0, cv.width, cv.height); }
+  window.addEventListener('resize', size);
+  var lensCards = [], lensChrome = [];
+  function collect() { lensCards = Array.prototype.slice.call(document.querySelectorAll('.glass')); lensChrome = ['.hub-pill', '.theme-track', '.site-header', '#dock'].map(function (s) { return document.querySelector(s); }).filter(Boolean); }
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)'), running = false, t0 = performance.now(), raf = 0, lastScroll = -1e9, cardFade = 1;
+  window.addEventListener('scroll', function () { lastScroll = performance.now(); }, { passive: true });
+  window.addEventListener('touchmove', function () { lastScroll = performance.now(); }, { passive: true });
+  function frame(now) {
+    if (!running) return; raf = requestAnimationFrame(frame); if (document.hidden) return; if (!W) size();
+    var t = still.matches ? 0 : Math.max(0, now - t0) / 1000, dark = root.getAttribute('data-theme') === 'dark';
+    FRUIT.forEach(function (f, i) { var ph = (t % f.d) / f.d * 4, seg = Math.floor(ph), lt = ease(ph - seg); var a = f.k[seg % 4], b = f.k[(seg + 1) % 4];
+      var x = a[0] + (b[0] - a[0]) * lt, y = a[1] + (b[1] - a[1]) * lt, R = Math.min(W, H) * f.r; fU[i * 4] = x * W; fU[i * 4 + 1] = y * H; fU[i * 4 + 2] = R; fU[i * 4 + 3] = dark ? f.o * 0.56 : f.o; });
+    var hp = parseFloat(root.style.getPropertyValue('--hp')) || 0, n = 0;
+    function add(el, strength, rim) { if (n >= MAX || strength <= 0.01) return; var r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2 || r.bottom < -40 || r.top > H + 40) return; if (el.offsetParent === null && el.id !== 'dock') return;
+      var rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+      rectU[n * 4] = r.left; rectU[n * 4 + 1] = r.top; rectU[n * 4 + 2] = r.width; rectU[n * 4 + 3] = r.height;
+      metaU[n * 4] = rad; metaU[n * 4 + 1] = strength; metaU[n * 4 + 2] = rim || Math.max(10, Math.min(38, Math.min(r.width, r.height) * 0.36)); metaU[n * 4 + 3] = 0; n++; }
+    var moving = (now - lastScroll) < 160; cardFade += ((moving ? 0 : 1) - cardFade) * (moving ? 0.45 : 0.1); if (cardFade < 0.02) cardFade = 0;
+    lensChrome.forEach(function (el) { if (el.classList.contains('site-header')) add(el, hp, 14); else add(el, 1); });
+    lensCards.forEach(function (el) { add(el, cardFade); });
+    gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uH, cv.height); gl.uniform1f(U.uDark, dark ? 1 : 0); gl.uniform1f(U.uT, t);
+    gl.uniform4fv(U.uFruit, fU); gl.uniform3fv(U.uFruitC, fC); gl.uniform1fv(U.uCut, cuts); gl.uniform4fv(U.uRect, rectU); gl.uniform4fv(U.uMeta, metaU); gl.uniform1f(U.uN, n);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  return { ok: true, start: function () { if (running) return; collect(); running = true; root.classList.add('gl'); size(); raf = requestAnimationFrame(frame); },
+    stop: function () { running = false; cancelAnimationFrame(raf); root.classList.remove('gl'); }, refresh: collect };
+})();
+if (window.MBGlass && MBGlass.ok) MBGlass.start();
+</script>
+<script>
+/* Hub pill (kit) */
+(function () { var HUB = 'https://morningbellebrunch.github.io/manager-hub/', a = document.getElementById('hubBack'); if (!a) return; a.href = HUB;
+  a.addEventListener('click', function (e) { var ref = document.referrer || ''; if (ref.indexOf(HUB) === 0 && history.length > 1) { e.preventDefault(); history.back(); } }); })();
+</script>
+</body>
+</html>
