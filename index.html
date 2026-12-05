@@ -720,6 +720,25 @@
   .mini-h { font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); margin-top:.85rem; }
   .cool li { list-style:none; display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-top:1px solid var(--hairline); font-size:14px; }
   .cool li:first-child { border-top:none; }
+  /* trends page: summary lists and tap to open sections */
+  .cool.gain li a { display:flex; align-items:center; gap:8px; color:inherit; text-decoration:none; min-height:28px; flex:1; }
+  .cool.gain li a .badge { font-size:9.5px; padding:2px 7px; flex-shrink:0; }
+  .cool.gain li b { color:#4f8a2a; } html[data-theme="dark"] .cool.gain li b { color:#b9e08a; }
+  details.acc { padding:0 !important; }
+  details.acc > summary { list-style:none; cursor:pointer; display:grid; grid-template-columns:1fr 28px; grid-template-areas:'top chev' 'title chev' 'sum chev'; row-gap:4px; padding:1.05rem 1.1rem; -webkit-tap-highlight-color:transparent; }
+  details.acc > summary::-webkit-details-marker { display:none; }
+  details.acc > summary:focus-visible { outline:2px solid var(--mb-green); outline-offset:-4px; border-radius:inherit; }
+  .acc-top { grid-area:top; display:flex; align-items:center; gap:8px; }
+  .acc-stat { font-size:12px; font-weight:700; color:#4f8a2a; } html[data-theme="dark"] .acc-stat { color:#b9e08a; }
+  .acc-title { grid-area:title; font-family:'Playfair Display',serif; font-size:20px; font-weight:600; line-height:1.2; }
+  .acc-sum { grid-area:sum; font-size:14px; line-height:1.45; color:var(--ink-soft); }
+  details.acc .chev { grid-area:chev; align-self:center; justify-self:end; width:20px; height:20px; color:var(--ink-faint); transition:transform .3s var(--ease-out); }
+  details.acc[open] .chev { transform:rotate(180deg); }
+  details.acc[open] .acc-sum { display:none; }
+  .acc-body { padding:0 1.1rem 1.1rem; animation:accIn .35s var(--ease-out); }
+  @keyframes accIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+  #tlist details.acc { scroll-margin-top:72px; }
+  @media (prefers-reduced-motion: reduce) { .acc-body { animation:none; } details.acc .chev { transition:none; } }
   .cool li b { color:#c9533e; white-space:nowrap; } html[data-theme="dark"] .cool li b { color:#ffb3a5; }
 
   /* ===== 8. RESPONSIVE + REDUCED MOTION ===== */
@@ -2384,26 +2403,70 @@ $('copyCsv').onclick = () => {
 };
 
 /* --- Trends --- */
+/* Trends page: a scannable summary first, then cooling, then every trend and season as a tap to open section */
+const T_SUM = {
+  'hot-honey': ['Up 24%', 'Hot honey keeps climbing. The next move is naming the chili.'],
+  'chili-crisp': ['Up 27%', 'Called the next hot honey. It lands hardest on eggs, potatoes and avocado.'],
+  'fermented-heat': ['2027 watch', 'Doubanjiang and buldak are the next wave after gochujang.'],
+  'handhelds': ['Up 21 to 45%', 'Burritos, waffle sandwiches and chicken biscuits are all surging.'],
+  'comfort': ['Up 28%', 'Biscuits and gravy lead the comfort comeback.'],
+  'mexican': ['Up 31 to 35%', 'Poblano and tamales lead, and we already stock the pantry for it.'],
+  'matcha': ['Up 10%', 'Matcha now pairs with other flavors, and hojicha is next.'],
+  'refresh': ['Up 37 to 50%', 'Refreshers and cold foam are winning while espresso softens.'],
+  'tropical': ['2027 watch', 'Passion fruit, guava, dragon fruit, ube and pandan are on the lists.'],
+  'cultured': ['2027 rising', 'Whipped feta and burnt honey lead a wave of creamy spreads.'],
+  'tart': ['2027 watch', 'Hibiscus, sumac and preserved lemon bring bold, less sweet flavor.'],
+  'toasted': ['2027 outlook', 'Tahini, black sesame, malt and miso deepen familiar flavors.'],
+  'crisp': ['2027 outlook', 'Crispy garlic and shallots against creamy sauces, no fryer needed.'],
+  'fiber': ['Up 12%', 'Fiber rises while protein and health claims cool.'],
+  'calm': ['2027 watch', 'Flavors sold on how they make you feel: ginger, turmeric, vanilla.']
+};
+const S_SUM = {
+  winter: 'Slow cooked comfort, with peak citrus for brightness.',
+  spring: 'Lighter, greener plates: asparagus, peas, herbs and lemon.',
+  summer: 'Michigan at its peak: blueberries, peaches, sweet corn and heirlooms.',
+  fall: 'Apple, pumpkin, maple and cinnamon, with squash and pork.',
+  holiday: 'Sweet and decadent: chocolate, peppermint, gingerbread and cranberry.'
+};
+const SEASON_MONTH = { 0: 'winter', 1: 'winter', 2: 'spring', 3: 'spring', 4: 'spring', 5: 'summer', 6: 'summer', 7: 'summer', 8: 'fall', 9: 'fall', 10: 'holiday', 11: 'holiday' };
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 function renderTrends() {
-  const order = { Emerging: 0, Rising: 1, Mainstream: 2 };
-  const seasonCards = `<div class="section-label dot-amber" style="margin-top:0">Seasonal features</div>` + SEASONS.map(se => `<div class="glass"><div class="badges" style="margin:0 0 .5rem"><span class="badge st-Rising">${esc(se.months)}</span></div>
-      <div class="card-title">${esc(se.name)}</div><div class="card-body">${esc(se.why)}</div>
-      <div class="mini-h">Already on hand · ${se.bridges.length}</div><div class="mini">${se.bridges.filter(b => BY[b]).map(b => `<span>${esc(BY[b].name)}</span>`).join('')}</div>
-      <div class="mini-h">Trends it pairs with</div><div class="mini">${(SEASON_TRENDS[se.id] || []).map(id => TRENDS.find(t => t.id === id)).filter(Boolean).map(t => `<span>${esc(t.name)}</span>`).join('')}</div>
-      <div class="mini-h">Seasonal SKUs it could add</div><div class="mini">${se.adds.map(a => `<span class="n">${esc(a.name)}</span>`).join('')}</div>
-      <div class="btn-row"><button class="btn primary" type="button" data-season="${se.id}">Build a ${esc(se.name.toLowerCase())} feature</button></div></div>`).join('') + `<div class="section-label dot-teal">Trends</div>`;
-  $('tlist').innerHTML = seasonCards + TRENDS.slice().sort((a, b) => order[a.stage] - order[b.stage]).map(t => {
-    const have = t.bridges.filter(b => BY[b]);
-    return `<div class="glass"><div class="badges" style="margin:0 0 .5rem"><span class="badge st-${t.stage}">${t.stage}</span></div>
-      <div class="card-title">${esc(t.name)}</div><div class="card-body">${esc(t.why)}</div>
-      <div class="mini-h">Already on hand · ${have.length}</div><div class="mini">${have.map(b => `<span>${esc(BY[b].name)}</span>`).join('')}</div>
-      <div class="mini-h">New SKUs it could add</div><div class="mini">${t.adds.map(a => `<span class="n">${esc(a.name)}</span>`).join('')}</div>
-      <div class="tsrc">${t.src.map(s => `<a href="${SRC[s].u}" target="_blank" rel="noopener">${esc(SRC[s].t)}</a>`).join(' · ')}</div>
-      <div class="btn-row"><button class="btn primary" type="button" data-use="${t.id}">Build with this</button></div></div>`;
-  }).join('') + `<div class="glass glow-coral" style="--glow:.5"><div class="eyebrow">Cooling</div><div class="card-title">What is losing reach at breakfast</div>
+  const order = { Emerging: 0, Rising: 1, Mainstream: 2 }, list = TRENDS.slice().sort((a, b) => order[a.stage] - order[b.stage]);
+  const nowSeason = SEASON_MONTH[new Date().getMonth()];
+  const summary = `<div class="section-label dot-green" style="margin-top:0">Trends at a glance</div>
+    <div class="glass glow-green" style="--glow:.45"><div class="eyebrow">Gaining</div><div class="card-title">What is gaining at breakfast</div>
+      <div class="card-body">${list.length} trends we are tracking, earliest stage first. Tap one to jump to the details.</div>
+      <ul class="cool gain" style="margin-top:.7rem">${list.map(t => `<li><a href="#tr-${t.id}" data-jump="${t.id}"><span class="badge st-${t.stage}">${t.stage}</span>${esc(t.name)}</a><b>${esc((T_SUM[t.id] || [t.stage])[0])}</b></li>`).join('')}</ul></div>`;
+  const cooling = `<div class="glass glow-coral" style="--glow:.5"><div class="eyebrow">Cooling</div><div class="card-title">What is losing reach at breakfast</div>
       <div class="card-body">Change in reach among US breakfast consumers over the past 12 months. Three of these sit on our menu today: avocado toast, the acai bowl and the oats bowl.</div>
       <ul class="cool" style="margin-top:.7rem">${COOLING.map(([n, v]) => `<li><span>${n}</span><b>${v}</b></li>`).join('')}</ul>
       <div class="tsrc"><a href="${SRC.tw.u}" target="_blank" rel="noopener">${SRC.tw.t}</a></div></div>`;
+  const trends = `<div class="section-label dot-teal">Every trend</div>` + list.map(t => {
+    const have = t.bridges.filter(b => BY[b]);
+    return `<details class="glass acc" id="tr-${t.id}"><summary><span class="acc-top"><span class="badge st-${t.stage}">${t.stage}</span><span class="acc-stat">${esc((T_SUM[t.id] || [''])[0])}</span></span>
+        <span class="acc-title">${esc(t.name)}</span><span class="acc-sum">${esc((T_SUM[t.id] || ['', t.why])[1])}</span>${CHEV}</summary>
+      <div class="acc-body"><div class="card-body">${esc(t.why)}</div>
+      <div class="mini-h">Already on hand · ${have.length}</div><div class="mini">${have.map(b => `<span>${esc(BY[b].name)}</span>`).join('')}</div>
+      <div class="mini-h">New SKUs it could add</div><div class="mini">${t.adds.map(a => `<span class="n">${esc(a.name)}</span>`).join('')}</div>
+      <div class="tsrc">${t.src.map(s => `<a href="${SRC[s].u}" target="_blank" rel="noopener">${esc(SRC[s].t)}</a>`).join(' · ')}</div>
+      <div class="btn-row"><button class="btn primary" type="button" data-use="${t.id}">Build with this</button></div></div></details>`;
+  }).join('');
+  const seasonSum = `<div class="section-label dot-amber">Seasonal features</div>
+    <div class="glass glow-yellow" style="--glow:.45"><div class="eyebrow">Calendar</div><div class="card-title">The seasonal feature year</div>
+      <div class="card-body">Five feature windows. Tap one to jump to the details.</div>
+      <ul class="cool gain" style="margin-top:.7rem">${SEASONS.map(se => `<li><a href="#se-${se.id}" data-jump-se="${se.id}">${esc(se.name)}${se.id === nowSeason ? ' <span class="badge st-Rising">Now</span>' : ''}</a><b>${esc(se.months)}</b></li>`).join('')}</ul></div>`;
+  const seasons = SEASONS.map(se => `<details class="glass acc" id="se-${se.id}"><summary><span class="acc-top"><span class="badge st-Rising">${esc(se.months)}</span>${se.id === nowSeason ? '<span class="acc-stat">Now</span>' : ''}</span>
+      <span class="acc-title">${esc(se.name)}</span><span class="acc-sum">${esc(S_SUM[se.id] || '')}</span>${CHEV}</summary>
+      <div class="acc-body"><div class="card-body">${esc(se.why)}</div>
+      <div class="mini-h">Already on hand · ${se.bridges.filter(b => BY[b]).length}</div><div class="mini">${se.bridges.filter(b => BY[b]).map(b => `<span>${esc(BY[b].name)}</span>`).join('')}</div>
+      <div class="mini-h">Trends it pairs with</div><div class="mini">${(SEASON_TRENDS[se.id] || []).map(id => TRENDS.find(t => t.id === id)).filter(Boolean).map(t => `<span>${esc(t.name)}</span>`).join('')}</div>
+      <div class="mini-h">Seasonal SKUs it could add</div><div class="mini">${se.adds.map(a => `<span class="n">${esc(a.name)}</span>`).join('')}</div>
+      <div class="btn-row"><button class="btn primary" type="button" data-season="${se.id}">Build a ${esc(se.name.toLowerCase())} feature</button></div></div></details>`).join('');
+  $('tlist').innerHTML = summary + cooling + trends + seasonSum + seasons;
+  const openTo = el => { if (!el) return; el.open = true; requestAnimationFrame(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
+  $('tlist').querySelectorAll('[data-jump]').forEach(a => a.onclick = e => { e.preventDefault(); openTo(document.getElementById('tr-' + a.dataset.jump)); });
+  $('tlist').querySelectorAll('[data-jump-se]').forEach(a => a.onclick = e => { e.preventDefault(); openTo(document.getElementById('se-' + a.dataset.jumpSe)); });
+  $('tlist').querySelectorAll('details.acc').forEach(d => d.addEventListener('toggle', () => { if (window.MBGlass && MBGlass.refresh) MBGlass.refresh(); }));
   $('tlist').querySelectorAll('[data-season]').forEach(b => b.onclick = () => { S.season = b.dataset.season; if (S.creat < 2) S.creat = 3; locked.clear(); commit(); goLab(); });
   $('tlist').querySelectorAll('[data-use]').forEach(b => b.onclick = () => {
     const t = TRENDS.find(x => x.id === b.dataset.use);
@@ -2411,7 +2474,6 @@ function renderTrends() {
     S.trend = t.id; if (S.creat < 2) S.creat = 3; locked.clear(); commit(); goLab();
   });
 }
-
 renderControls(); renderPantryStatic(); renderPantry(); renderTrends(); renderSaved(); generate();
 }
 </script>
