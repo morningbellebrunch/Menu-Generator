@@ -720,6 +720,15 @@
   .mini-h { font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); margin-top:.85rem; }
   .cool li { list-style:none; display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-top:1px solid var(--hairline); font-size:14px; }
   .cool li:first-child { border-top:none; }
+  /* kitchen page */
+  .kit-jump { display:flex; align-items:center; gap:14px; justify-content:space-between; margin-top:1.4rem; }
+  .kit-jump .btn { white-space:nowrap; flex-shrink:0; }
+  .kit-jump b { font-size:15px; } .kit-jump p { font-size:13px; color:var(--ink-soft); margin-top:2px; }
+  .kit-steps { margin:.6rem 0 0 1.1rem; display:grid; gap:.45rem; font-size:14.5px; line-height:1.5; color:var(--ink-soft); }
+  .kit-steps b { color:var(--ink); }
+  #dock a { position:relative; }
+  .dock-count { position:absolute; top:2px; right:50%; transform:translateX(18px); min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:#fbaf41; color:#3a2608; font-size:10.5px; font-weight:700; line-height:18px; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,.18); }
+  .btn[disabled] { opacity:.45; pointer-events:none; }
   /* trends page: summary lists and tap to open sections */
   .cool.gain li a { display:flex; align-items:center; gap:8px; color:inherit; text-decoration:none; min-height:28px; flex:1; }
   .cool.gain li a .badge { font-size:9.5px; padding:2px 7px; flex-shrink:0; }
@@ -824,7 +833,15 @@
     <div id="tickets" aria-live="polite"></div>
     <div class="hint">Tap an ingredient to keep it in the next spin. Respin swaps one idea and keeps the other two.</div>
 
-    <div class="section-label dot-amber">Test kitchen and tasting</div>
+    <div class="glass kit-jump" id="kitJump" hidden><div><b id="kitJumpN">0 ideas saved</b><p>Print them for the test kitchen or a tasting.</p></div><button class="btn primary" type="button" id="kitJumpBtn">Open Kitchen</button></div>
+  </section>
+  <section class="page" id="kitchen">
+    <div class="section-label dot-amber" style="margin-top:0">Test kitchen and tasting</div>
+    <div class="glass kit-how">
+      <div class="eyebrow">How it works</div>
+      <div class="card-title">From idea to the menu</div>
+      <ol class="kit-steps"><li><b>Save</b> ideas worth a run from the Lab.</li><li><b>Test.</b> Download the test packet, print it double sided, and cook each item up to three rounds.</li><li><b>Taste.</b> Move the winners to tasting and download the tasting packet for the panel.</li></ol>
+    </div>
     <div class="glass" id="saved"></div>
   </section>
 
@@ -858,6 +875,7 @@
   <a href="#lab" data-c="153,201,97" data-on="#5a8a2a" data-on-dark="#b9e08a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg><span class="dl">Lab</span></a>
   <a href="#pantry" data-c="155,196,188" data-on="#4f8a7f" data-on-dark="#9bc4bc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M4 9.5h16M4 15h16M10 6.5h4M10 12h4M10 17.5h4"/></svg><span class="dl">Pantry</span></a>
   <a href="#trends" data-c="60,92,104" data-on="#3c5c68" data-on-dark="#a9c9d3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span class="dl">Trends</span></a>
+  <a href="#kitchen" data-c="251,175,65" data-on="#b3741a" data-on-dark="#ffd08a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg><span class="dl">Kitchen</span><span class="dock-count" id="kitCount" hidden>0</span></a>
 </nav>
 
 <script>
@@ -1998,7 +2016,7 @@ function renderTickets(flash) {
     return `<div class="glass ticket ${sc.news ? 'glow-yellow' : 'glow-green'}" style="--glow:${sc.news ? .5 : .65}" data-card="${n}">${ticketHTML(c, { lockable: true })}
       <div class="btn-row"><button class="btn" type="button" data-save="${n}">Save</button><button class="btn" type="button" data-respin="${n}">Respin this one</button><button class="btn" type="button" data-copyrec="${n}">Copy recipe</button></div></div>`; }).join('');
   $('tickets').querySelectorAll('[data-copyrec]').forEach(b => b.onclick = () => { const c = currents[+b.dataset.copyrec]; copy(recipeText(c, c.recipe), b); });
-  $('tickets').querySelectorAll('[data-save]').forEach(b => b.onclick = () => { saveConcept(currents[+b.dataset.save], b.closest('.glass')); b.textContent = 'Saved'; });
+  $('tickets').querySelectorAll('[data-save]').forEach(b => b.onclick = () => { saveConcept(currents[+b.dataset.save], b.closest('.glass')); b.textContent = 'Saved to Kitchen'; });
   $('tickets').querySelectorAll('[data-respin]').forEach(b => b.onclick = () => respin(+b.dataset.respin));
   $('tickets').querySelectorAll('[data-lock]').forEach(b => b.onclick = () => { const id = b.dataset.lock; locked.has(id) ? locked.delete(id) : locked.add(id);
     $('tickets').querySelectorAll(`[data-lock="${id}"]`).forEach(x => x.setAttribute('aria-pressed', locked.has(id))); });
@@ -2007,6 +2025,8 @@ function renderTickets(flash) {
 }
 $('spin').onclick = generate;
 function goLab() { const d = document.getElementById('dock'); d.classList.remove('compact'); const a = d.querySelector('a[href="#lab"]'); if (a) a.click(); }
+function goPage(id) { const d = document.getElementById('dock'); d.classList.remove('compact'); const a = d.querySelector('a[href="#' + id + '"]'); if (a) a.click(); window.scrollTo(0, 0); }
+$('kitJumpBtn').onclick = () => goPage('kitchen');
 window.__lab = { get currents() { return currents; }, recipeText };
 
 /* --- shortlist: test kitchen, then tasting --- */
@@ -2039,15 +2059,18 @@ function renderSaved() {
   const el = $('saved'), idx = saved.map((s, k) => [s, k]);
   const test = idx.filter(([s]) => s.stage === 'test'), taste = idx.filter(([s]) => s.stage === 'tasting');
   const nT = test.filter(([s]) => s.pick !== false).length, nP = taste.filter(([s]) => s.pick !== false).length;
-  if (!saved.length) { el.innerHTML = `<p class="empty">Save the ideas worth a test kitchen run. They stay on this device. Print a test packet for the kitchen, then move the winners to tasting.</p>`; return; }
+  const nAll = saved.length, kc = $('kitCount'), kj = $('kitJump');
+  if (kc) { kc.textContent = nAll; kc.hidden = !nAll; }
+  if (kj) { kj.hidden = !nAll; $('kitJumpN').textContent = `${nAll} idea${nAll === 1 ? '' : 's'} saved`; }
+  if (!saved.length) { el.innerHTML = `<p class="empty">Nothing saved yet. Tap Save on any idea in the Lab and it lands here, ready for the test packet.</p><div class="btn-row"><button class="btn primary" type="button" disabled>Download test packet (PDF)</button><button class="btn" type="button" id="goLabBtn">Go to the Lab</button></div>`; const g = $('goLabBtn'); if (g) g.onclick = () => goPage('lab'); return; }
   el.innerHTML = `<div class="mini-h">In testing · ${test.length}</div>`
     + (test.length ? `<div class="card-body" style="margin:.2rem 0 .4rem">Check the items for the next kitchen run. The test packet prints a pull list, a prep list, and for each item a build card plus a test log for up to three rounds.</div>` + test.map(([s, k]) => savedRow(s, k)).join('')
-      + `<div class="btn-row"><button class="btn primary" type="button" id="dlTest" ${DL ? '' : 'hidden'}>Download test packet (PDF) · ${nT}</button><button class="btn" type="button" id="copySaved">Copy recipes</button></div><div class="hint" id="testStatus"></div>`
-      : `<p class="empty">Nothing in testing right now.</p>`)
+      + `<div class="btn-row"><button class="btn primary" type="button" id="dlTest" ${nT ? '' : 'disabled'}>Download test packet (PDF) · ${nT}</button><button class="btn" type="button" id="copySaved">Copy recipes</button></div><div class="hint" id="testStatus"></div>`
+      : `<p class="empty">Nothing in testing right now.</p><div class="btn-row"><button class="btn primary" type="button" disabled>Download test packet (PDF) · 0</button></div>`)
     + `<div class="mini-h" style="margin-top:1.4rem">Ready for tasting · ${taste.length}</div>`
     + (taste.length ? `<div class="card-body" style="margin:.2rem 0 .4rem">Dishes that passed the kitchen. The tasting packet prints a lineup, a scorecard per dish for up to six tasters, and a results page for the panel's verdict.</div>` + taste.map(([s, k]) => savedRow(s, k)).join('')
-      + `<div class="btn-row"><button class="btn primary" type="button" id="dlTaste" ${DL ? '' : 'hidden'}>Download tasting packet (PDF) · ${nP}</button></div><div class="hint" id="tasteStatus"></div>`
-      : `<p class="empty">When a dish passes testing, tap Passed testing, send to tasting.</p>`);
+      + `<div class="btn-row"><button class="btn primary" type="button" id="dlTaste" ${nP ? '' : 'disabled'}>Download tasting packet (PDF) · ${nP}</button></div><div class="hint" id="tasteStatus"></div>`
+      : `<p class="empty">No dishes ready yet. When a dish passes testing, tap Passed testing, send to tasting on it above, and it moves here.</p><div class="btn-row"><button class="btn primary" type="button" disabled>Download tasting packet (PDF) · 0</button></div>`);
   el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { saved.splice(+b.dataset.del, 1); store.set('mb-lab-saved', saved); renderSaved(); });
   el.querySelectorAll('[data-pk]').forEach(b => b.onchange = () => { saved[+b.dataset.pk].pick = b.checked; store.set('mb-lab-saved', saved); renderSaved(); });
   el.querySelectorAll('[data-move]').forEach(b => b.onclick = () => { const s = saved[+b.dataset.move]; s.stage = s.stage === 'test' ? 'tasting' : 'test'; s.pick = true; store.set('mb-lab-saved', saved); renderSaved(); });
@@ -2056,7 +2079,7 @@ function renderSaved() {
   const b = $('dlTaste'); if (b) b.onclick = () => downloadPacket('tasting');
   if (window.MBGlass && MBGlass.refresh) MBGlass.refresh();
 }
-window.claude && window.claude.use && window.claude.use('downloads').then(d => { if (d) { DL = d; renderSaved(); } }).catch(() => {});
+(function findDL(n) { if (window.claude && window.claude.use) { window.claude.use('downloads').then(d => { if (d) DL = d; }).catch(() => {}); return; } if (n < 40) setTimeout(() => findDL(n + 1), 150); })(0);
 const asc = t => String(t || '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, ',').replace(/[^\x20-\x7E°·é]/g, '');
 const RUBRIC = [['Taste', 'Seasoning and balance. Would you finish the plate?'], ['Classics Meet Innovation', 'You know the classic at first bite, and the twist is one only Morning Belle would make.'], ['Playfully Sophisticated', 'Polished enough to impress, fun enough to make someone smile. It looks the part on the plate.'], ['Everyday Luxury', 'Feels like a $30 plate at our price.'], ['Crave', 'A regular would come back for it.']];
 const philoLines = (P, s) => { const p = s.philo; if (!p) return; P.head('Menu philosophy'); P.text(`The classic: ${p.classic}.   The twist: ${p.twist || 'none yet'}.`, 9.5, 'normal', P.K.INK); P.text(`Polish: ${p.soph || 'not yet'}.   Play: ${p.play || 'not yet'}.`, 9.5, 'normal', P.K.INK); };
@@ -2176,6 +2199,7 @@ async function downloadPacket(kind) {
   const st = $(kind === 'test' ? 'testStatus' : 'tasteStatus'), list = saved.filter(s => s.stage === kind && s.pick !== false);
   if (!list.length) { st.textContent = 'Check at least one item first.'; return; }
   if (!window.jspdf) { st.textContent = 'The PDF builder did not load. Reload and try again.'; return; }
+  if (!DL) { st.textContent = 'Downloads are not available in this view. Open Menu Lab in Claude on a browser or computer to download the packet.'; return; }
   st.textContent = 'Building the packet.';
   const doc = (kind === 'test' ? buildTestPacket : buildTastingPacket)(window.jspdf.jsPDF, list);
   const fname = `Morning Belle ${kind === 'test' ? 'Test' : 'Tasting'} Packet ${new Date().toISOString().slice(0, 10)}.pdf`;
@@ -2471,7 +2495,7 @@ function renderTrends() {
   $('tlist').querySelectorAll('[data-use]').forEach(b => b.onclick = () => {
     const t = TRENDS.find(x => x.id === b.dataset.use);
     if (!FMT[S.fmt] || !(t.adds.some(a => FMT[S.fmt].slots.some(s => fits(a, FMT[S.fmt], s, t))))) { const f = Object.keys(FMT).find(k => t.adds.some(a => FMT[k].slots.some(s => fits(a, FMT[k], s, t)))); if (f) S.fmt = f; }
-    S.trend = t.id; if (S.creat < 2) S.creat = 3; locked.clear(); commit(); goLab();
+    S.trend = t.id; if (S.creat < 2) S.creat = 3; locked.clear(); commit(); goPage('lab');
   });
 }
 renderControls(); renderPantryStatic(); renderPantry(); renderTrends(); renderSaved(); generate();
